@@ -49,3 +49,22 @@ Host verification (from the project root, Linux/WSL with g++):
 g++ -std=c++17 -Wall -Wextra -Werror -Wno-unused-function -fsanitize=address,undefined -I . tests/test_lighting_runtime.cpp -o /tmp/p4_lighting_test
 /tmp/p4_lighting_test
 ```
+
+## Read-only gesture preview (Chinese dashboard)
+
+The two optional previews count simulated cycles only. They never request
+lamp changes or transmit frames. Existing AP and brake features remain live.
+Build the Chinese variant using tools/prepare_chinese_build.py before compiling.
+
+- Three pulls in three seconds start the beam simulation. After the 600 ms
+  guard a further pull stops it. Default half-period is 70 ms.
+- Hold the right wheel and scroll down on the left wheel to simulate a
+  20-cycle fog burst. Default half-period is 100 ms. A fresh gesture is
+  required after the burst. This uses the reference burst count because
+  the original runtime was excluded.
+- Optional update fields beamPreview and fogPreview accept 0/1. beamRate
+  and fogRate accept 0 for reference timing or 10..100 in tenths of Hz.
+  Changes reset the affected preview. Running state is volatile.
+- The existing lighting word keeps its original lower 9 bits. Bits 9..16
+  and 17..24 encode the beam and fog settings (enable in each low bit).
+  Older firmware may ignore this word if preview settings are nonzero.

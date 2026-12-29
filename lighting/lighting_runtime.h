@@ -3,13 +3,30 @@
 #include "../auto_blinker_pure.h"
 #include "../tesla_can_fields_pure.h"
 
-// Only the two dashboard features are instantiated. All output uses physical BODY.
+// Diagnostic schedules have no connection to lightingService or CAN transmit.
+struct PreviewConfig {
+  bool enabled=false;
+  uint8_t tenths=0; // 0 selects the exact reference half-period
+  bool valid() const { return !tenths || (tenths>=10 && tenths<=100); }
+  uint32_t pack() const { return (uint32_t(tenths)<<1)|enabled; }
+  static PreviewConfig unpack(uint32_t bits) { return {bool(bits&1u),uint8_t((bits>>1)&127u)}; }
+  uint32_t edges(uint32_t elapsed, uint32_t referenceMs) const {
+    return tenths ? uint32_t(uint64_t(elapsed)*tenths/5000u) : elapsed/referenceMs;
+  }
+};
+struct PreviewRun {
+  LightingHsTriplePullPure gesture={};
+  bool active=false,held=false;
+  uint32_t start=0;
+};
+static PreviewConfig beamPreview,fogPreview;
 struct LightingTemplate {
   bool valid=false, sent=false;
   uint32_t ms=0, sentMs=0;
   uint8_t data[8]={}, last[8]={}, counter=0;
 };
 struct LightingRuntime {
+  PreviewRun beamSim,fogSim;
   uint32_t epoch=0;
   LightingTemplate stalk, body;
   LightingAp1RunPure run={};
@@ -39,13 +56,19 @@ static bool lightingApSnapshot(uint32_t now) {
 static void lightingSettingsLoad(){
   Preferences p;uint32_t raw=0;
   if(p.begin("features",true)){raw=p.getUInt("lighting",0);p.end();}
-  if((raw&~0x107u)==0u&&(raw&0x100u)&&((raw>>1)&3u)<=2u){lightingPermission=(raw&1u)!=0;lightingBrakeMode=(raw>>1)&3u;}
+  const auto beam=PreviewConfig::unpack(raw>>9),fog=PreviewConfig::unpack(raw>>17);
+  if(beam.valid()&&fog.valid()&&(raw&~0x1ffff07u)==0u&&(raw&0x100u)&&((raw>>1)&3u)<=2u){beamPreview=beam;fogPreview=fog;lightingPermission=(raw&1u)!=0;lightingBrakeMode=(raw>>1)&3u;}
 }
-static bool lightingSettingsSave(bool permission,uint8_t brakeMode){
+static bool lightingSettingsSave(bool permission,uint8_t brakeMode,PreviewConfig beam=beamPreview,PreviewConfig fog=fogPreview){
+  if(!beam.valid()||!fog.valid())return false;
   if(brakeMode>2u||!canTxBarrierMutex||xSemaphoreTake(canTxBarrierMutex,pdMS_TO_TICKS(100))!=pdTRUE)return false;
   Preferences p;bool saved=false;
-  if(p.begin("features",false)){const uint32_t value=0x100u|(permission?1u:0u)|(uint32_t(brakeMode)<<1);saved=p.putUInt("lighting",value)==sizeof(uint32_t)&&p.getUInt("lighting",0)==value;p.end();}
-  if(saved){portENTER_CRITICAL(&lightingSettingsMux);if(permission!=lightingPermission||!permission){lightingState.run={};lightingState.train={};}if(brakeMode!=lightingBrakeMode)lightingDynHighResetPure(lightingState.dynamic);lightingPermission=permission;lightingBrakeMode=brakeMode;portEXIT_CRITICAL(&lightingSettingsMux);}
+  if(p.begin("features",false)){const uint32_t value=(beam.pack()<<9)|(fog.pack()<<17)|0x100u|(permission?1u:0u)|(uint32_t(brakeMode)<<1);saved=p.putUInt("lighting",value)==sizeof(uint32_t)&&p.getUInt("lighting",0)==value;p.end();}
+  if(saved){portENTER_CRITICAL(&lightingSettingsMux);
+    if(beam.pack()!=beamPreview.pack()) lightingState.beamSim={};
+    if(fog.pack()!=fogPreview.pack()) lightingState.fogSim={};
+    beamPreview=beam; fogPreview=fog;
+    if(permission!=lightingPermission||!permission){lightingState.run={};lightingState.train={};}if(brakeMode!=lightingBrakeMode)lightingDynHighResetPure(lightingState.dynamic);lightingPermission=permission;lightingBrakeMode=brakeMode;portEXIT_CRITICAL(&lightingSettingsMux);}
   xSemaphoreGive(canTxBarrierMutex);return saved;
 }
 static void lightingObserve(uint8_t bus,uint32_t id,uint8_t dlc,const uint8_t *data,uint32_t epoch,uint32_t ms){
@@ -59,6 +82,15 @@ static void lightingObserve(uint8_t bus,uint32_t id,uint8_t dlc,const uint8_t *d
     s.brake[i]=i==0?lightingDecodeBrake145Pure(data,dlc):lightingDecodeBrake39DPure(data,dlc);s.brakeMs[i]=ms;s.brakeSeen[i]=true;
   }
   if(bus==P4_BODY){
+    if(fogPreview.enabled && id==0x3c2u && dlc==8u && (data[0]&3u)==1u){
+      auto &f=s.fogSim;
+      const bool held=lightingRearFogGesturePure(data,true);
+      if(held && !f.held && (!f.active || fogPreview.edges(ms-f.start,LIGHTING_REAR_FOG_HALF_PERIOD_MS)>=2u*LIGHTING_REAR_FOG_FLASHES)){
+        f.active=true;
+        f.start=ms;
+      }
+      f.held=held;
+    }
     if(id==0x3f5u&&dlc>=5u){s.beam5=lightingHighBeamControlStatePure(data);s.beamD4=data[4];s.beam5Ms=ms;}
     if(id==0x3f6u&&dlc>=1u){s.beam6=lightingHighBeamLeftStatusPure(data);s.beam6Ms=ms;}
     if((id==0x249u&&dlc==4u)||(id==0x3e9u&&dlc==8u)){
@@ -72,6 +104,14 @@ static void lightingObserve(uint8_t bus,uint32_t id,uint8_t dlc,const uint8_t *d
         if(!stalk||s.train.left==0)t.counter=stalk?(data[1]&15u):(data[6]>>4);
         if(stalk){
           const uint8_t push=(data[1]>>4)&3u;
+          if(beamPreview.enabled && activeTurnSignalVariant==TURN_SIGNAL_STALK){
+            auto &b=s.beamSim;
+            const bool pull=push==LIGHTING_249_HIGH_BEAM_PULL;
+            const auto action=lightingHsGestureFeedPure(b.gesture,ms,pull&&!b.held,b.active,b.start);
+            b.held=pull;
+            if(action==LIGHTING_HS_ACTION_ARM){ b.active=true; b.start=ms; }
+            if(action==LIGHTING_HS_ACTION_DISARM) b.active=false;
+          }
           const bool quiet=!t.sent||uint32_t(ms-t.sentMs)>=LIGHTING_AP1_TX_QUIET_MS;
           lightingAp1RunStepPure(s.run,lightingPermission&&ap&&activeTurnSignalVariant==TURN_SIGNAL_STALK,push==2u&&s.prevPush!=2u,quiet,ms);
           s.prevPush=push;if(push==2u)s.carPushMs=ms;

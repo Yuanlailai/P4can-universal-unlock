@@ -85,4 +85,30 @@ int main(){
  server.args={{"apForcedHighBeam","0"}};httpLightingUpdate();assert(server.status==200&&!lightingPermission);
  activeTurnSignalVariant=2;server.args={{"apForcedHighBeam","1"}};httpLightingUpdate();assert(server.status==409&&!lightingPermission);
  httpLightingStats();assert(server.status==200);
+
+ reset();activeTurnSignalVariant=TURN_SIGNAL_STALK;
+ assert(beamPreview.edges(139,70)==1 && beamPreview.edges(140,70)==2);
+ assert(fogPreview.edges(200,100)==2);
+ server.args={{"beamPreview","1"},{"fogPreview","1"},{"beamRate","100"},{"fogRate","37"}};
+ httpLightingUpdate();assert(server.status==200);
+ beamPreview={};fogPreview={};lightingSettingsLoad();
+ assert(beamPreview.enabled && beamPreview.tenths==100 && fogPreview.enabled && fogPreview.tenths==37);
+ assert(beamPreview.edges(1000,70)==20 && fogPreview.edges(10000,100)==74);
+ for(auto badRate:{"","-1","1","101","256","1.5","50a"}){
+   server.args={{"beamRate",badRate}};httpLightingUpdate();assert(server.status==400&&beamPreview.tenths==100);
+ }
+ for(int i=0;i<3;i++){stalk(1);stalk(1);stalk(0);now+=300;}
+ assert(lightingState.beamSim.active);lightingService();
+ now+=500;stalk(1);assert(!lightingState.beamSim.active);
+ uint8_t wheel[8]={1,32,63};
+ lightingObserve(0,0x3c2,8,wheel,3,now);
+ assert(lightingState.fogSim.active && lightingState.fogSim.start==now);
+ now+=6000;httpLightingStats();lightingService();assert(sent.empty());
+ const uint32_t first=lightingState.fogSim.start;
+ lightingObserve(0,0x3c2,8,wheel,3,now);assert(lightingState.fogSim.start==first);
+ wheel[2]=0;lightingObserve(0,0x3c2,8,wheel,3,now);
+ wheel[2]=63;lightingObserve(0,0x3c2,8,wheel,3,now);assert(lightingState.fogSim.start==now);
+ assert(lightingSettingsSave(false,0));assert(beamPreview.tenths==100&&fogPreview.tenths==37);
+ server.args={{"beamRate","0"},{"fogRate","0"}};httpLightingUpdate();
+ assert(server.status==200&&!beamPreview.tenths&&!fogPreview.tenths&&!lightingState.fogSim.active);
 }
