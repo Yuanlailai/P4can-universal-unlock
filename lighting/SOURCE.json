@@ -10,6 +10,7 @@
   "active_features": [
     "AP Forced High Beam (route 1, 0x3E9 + 0x249)",
     "Dynamic Brake Light",
+    "Reverse rear fog assist (ported from 0cd0ba4, default off)",
     "High Beam Strobe (triple PULL, BODY 0x249)",
     "Rear Fog Strobe (scroll-wheel gesture, BODY 0x273)"
   ],
@@ -20,6 +21,7 @@
   "integration_files": [
     "lighting_runtime.h",
     "lighting_strobe.h",
+    "lighting_bridge.h",
     "lighting_web.h"
   ]
 }

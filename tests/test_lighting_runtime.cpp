@@ -6,7 +6,8 @@
 #include <map>
 using portMUX_TYPE=int;using esp_err_t=int;
 constexpr int portMUX_INITIALIZER_UNLOCKED=0,pdTRUE=1,ESP_OK=0;
-constexpr uint8_t P4_BODY=0,P4_CHASSIS=1,STALK_IDLE=0,TURN_SIGNAL_STALK=1;
+constexpr uint8_t P4_BODY=0,P4_CHASSIS=1,STALK_IDLE=0;
+bool eapNrPriorityHold=false;
 #define pdMS_TO_TICKS(x) (x)
 int canTxBarrierMutex=1,stateMux=0,nagCtxMux=0,blinkAMux=0;bool held=false,ready=true,passive=false,canTxAdministrativeHold=false,admission=true;
 uint32_t now=100;struct{uint32_t epoch=3;}canTxBarrierState;
@@ -23,7 +24,7 @@ struct CanFrame{uint32_t can_id=0;uint8_t can_dlc=0,bus=0,data[8]={};};
 std::vector<CanFrame> sent;bool txSuccess=true;
 int p4CanSendFrame(const CanFrame*f){assert(held);sent.push_back(*f);return txSuccess?0:-1;}
 uint32_t savedConfig=0;bool writeOk=true;
-struct Preferences{bool begin(const char*,bool){return true;}uint32_t getUInt(const char*,uint32_t){return savedConfig;}size_t putUInt(const char*,uint32_t v){if(!writeOk)return 0;savedConfig=v;return 4;}void end(){}};
+struct Preferences{uint8_t getUChar(const char*,uint8_t d){return d;}size_t putUChar(const char*,uint8_t){return 1;}bool begin(const char*,bool){return true;}uint32_t getUInt(const char*k,uint32_t d){return !strcmp(k,"lighting")?savedConfig:d;}size_t putUInt(const char*,uint32_t v){if(!writeOk)return 0;savedConfig=v;return 4;}void end(){}};
 #include "runtime_gate_pure.h"
 #include "lighting/lighting_runtime.h"
 struct String:std::string{using std::string::string;String(std::string s):std::string(s){}int toInt()const{return std::stoi(*this);}};
@@ -36,7 +37,7 @@ void stalk(uint8_t push,uint8_t turn=0,uint8_t bus=0){uint8_t d[4]={0,0xc7,0xb0,
 void dark(){uint8_t d[8]={};lightingObserve(0,0x3f5,8,d,3,now);}
 void body(){uint8_t d[8]={0xf1,0x09,0x20,0xa1,0x42,0xa9,0x35,0};d[7]=teslaAdditiveChecksumPure(0x3e9,d);lightingObserve(0,0x3e9,8,d,3,now);}
 void pedal(bool pressed,bool hard){uint8_t d[8]={};d[2]=pressed?2:0;d[3]=hard?81:0;lightingObserve(1,0x39d,5,d,3,now);}
-void reset(){lightingState={};sent.clear();now=100;fresh();gateAPActive=true;lightingPermission=false;lightingBrakeMode=0;lightingHighStrobePermission=lightingRearFogPermission=false;canTxAdministrativeHold=false;activeTurnSignalVariant=1;txSuccess=ready=true;passive=false;activeTurn=0;canTxBarrierState.epoch=3;}
+void reset(){reverseFogEnabled=false;lightingFogTrigger=0;gear118Raw=TESLA_GEAR_D;lightingState={};sent.clear();now=100;fresh();gateAPActive=true;lightingPermission=false;lightingBrakeMode=0;lightingHighStrobePermission=lightingRearFogPermission=false;canTxAdministrativeHold=false;activeTurnSignalVariant=1;txSuccess=ready=true;passive=false;activeTurn=0;canTxBarrierState.epoch=3;}
 void rawStalk(uint8_t dir,uint8_t counter){uint8_t d[4]={0,uint8_t(0xc0u|(dir<<4)|counter),0xb0,0x31};d[0]=leftStalkChecksumPure(d,counter);lightingObserve(0,0x249,4,d,3,now);}
 void scroll(bool held,uint8_t mux=1,uint8_t bus=0){uint8_t d[8]={mux,uint8_t(held?0x20:0),uint8_t(held?0x3f:0),0,0,0,0,0x80};lightingObserve(bus,0x3c2,8,d,3,now);}
 void fogTemplate(){uint8_t d[8]={0x54,0x23,0x11,0x87,0x42,0x98,0xba,0xdc};lightingObserve(0,0x273,8,d,3,now);}
@@ -46,14 +47,14 @@ int main(){
  reset();assert(lightingSettingsSave(true,0));body();stalk(0);lightingService();assert(sent.empty());
  stalk(2,0,1);lightingService();assert(!lightingState.run.running&&sent.empty());
  stalk(2);assert(lightingState.run.running);lightingService();assert(sent.size()==1&&sent.back().can_id==0x3e9);
- assert(sent.back().bus==0&&sent.back().data[0]==0xf1&&(sent.back().data[1]&0x18)==0x10&&(sent.back().data[3]&1)==0);
+ assert(sent.back().bus==0&&sent.back().data[0]==0xf1&&(sent.back().data[1]&0x18)==0x10&&(sent.back().data[3]&1)==1);
  assert(sent.back().data[7]==teslaAdditiveChecksumPure(0x3e9,sent.back().data));
  // Car returns idle: a continuous-counter four-PUSH train, 10ms apart.
  now=230;fresh();stalk(0);body();dark();lightingService();
  int pushes=0;uint8_t prev=7;
  for(int i=0;i<4;i++){
   if(i){now+=10;fresh();lightingService();}
-  const auto &f=sent.back();assert(f.can_id==0x249&&f.bus==0&&f.can_dlc==4);
+  const auto &f=sent[sent.size()-(sent.back().can_id==0x3e9?2:1)];assert(f.can_id==0x249&&f.bus==0&&f.can_dlc==4);
   assert(((f.data[1]>>4)&3)==2&&(f.data[1]&15)==((prev+1)&15));prev=f.data[1]&15;
   assert(f.data[2]==0xb0&&f.data[3]==0x31&&f.data[0]==leftStalkChecksumPure(f.data,prev));pushes++;
   auto copy=f;lightingObserve(0,0x249,4,copy.data,3,now+1);assert(lightingState.run.running);
@@ -102,9 +103,9 @@ int main(){
  // Switch OFF releases the injected PULL; ordinary blinkers keep priority.
  reset();lightingSettingsSave(false,0,true,false);armHigh();activeTurn=6;lightingService();assert(sent.empty());activeTurn=0;lightingService();assert(sent.size()==1);
  assert(lightingSettingsSave(false,0,false,false));now+=20;lightingService();assert((sent.back().data[1]&0x30)==0&&!lightingState.strobe.release);
- // Failed enqueue consumes neither level nor counter; retries are spaced.
+ // Failed enqueue consumes neither level nor counter; 3.39 retries on the next service tick.
  reset();lightingSettingsSave(false,0,true,false);armHigh();txSuccess=false;lightingService();n=sent.size();const uint8_t c=lightingState.stalk.counter;
- now+=5;lightingService();assert(sent.size()==n&&lightingState.stalk.counter==c);now+=15;txSuccess=true;lightingService();assert(sent.size()==n+1);
+ now+=5;lightingService();assert(sent.size()==n+1&&lightingState.stalk.counter==c);now+=5;txSuccess=true;lightingService();assert(sent.size()==n+2);
  assert(sent.back().data[0]==leftStalkChecksumPure(sent.back().data,sent.back().data[1]&15));
  // Rear fog: no auto-run on permission/held startup, MUX1 gesture only, 20 flashes.
  reset();lightingSettingsSave(false,0,false,true);fogTemplate();scroll(true);lightingService();assert(sent.empty());scroll(false);scroll(true,0);scroll(true,1,1);assert(lightingState.strobe.fogEdges==0);
@@ -126,4 +127,79 @@ int main(){
  activeTurnSignalVariant=2;server.args={{"highBeamStrobe","1"}};httpLightingUpdate();assert(server.status==409);
  server.args={{"highBeamStrobe","0"}};httpLightingUpdate();assert(server.status==200&&!lightingHighStrobePermission);
 
+ // Reverse assist stays independent of the strobe permissions.
+ reset();
+ uint8_t ui[8]={0x81,1,0x24,3,4,5,6,7};
+ auto observeUi=[&](){lightingObserve(P4_BODY,0x273,8,ui,3,now);};
+ gear118Raw=TESLA_GEAR_R;
+ observeUi();lightingService();assert(sent.empty());
+ server.args={{"reverseRearFog","2"}};httpLightingUpdate();assert(server.status==400);
+ server.args={{"reverseRearFog","1"}};httpLightingUpdate();assert(server.status==200);
+ server.args={{"dynamicBrakeMode","1"}};httpLightingUpdate();
+ reverseFogEnabled=false;lightingSettingsLoad();assert(reverseFogEnabled&&lightingBrakeMode==1);
+ lightingService();assert(sent.size()==1);
+ auto fogFrame=sent.back();
+ assert(fogFrame.bus==P4_BODY&&fogFrame.can_id==0x273&&fogFrame.can_dlc==8);
+ assert(ui[2]==0x24&&fogFrame.data[2]==0xa4);
+ lightingObserve(P4_BODY,0x273,8,fogFrame.data,3,now+1);
+ fogFrame.data[2]=ui[2];assert(!memcmp(ui,fogFrame.data,8));
+ now+=100;lightingService();assert(sent.size()==1);
+ now+=400;fresh();ui[4]=99;observeUi();lightingService();assert(sent.size()==2);
+ gear118Raw=TESLA_GEAR_N;now+=50;lightingService();
+ assert(sent.size()==3&&!memcmp(ui,sent.back().data,8));
+ now+=50;lightingService();assert(sent.size()==3);
+ gear118Raw=TESLA_GEAR_R;fresh();lightingService();assert(sent.size()==4);
+ now+=501;lightingService();assert(sent.size()==5&&!memcmp(ui,sent.back().data,8));
+ fresh();now+=50;lightingService();assert(sent.size()==6);
+ ui[2]|=0x80;observeUi();now+=100;lightingService();
+ gear118Raw=TESLA_GEAR_P;lightingService();assert(sent.size()==6);
+ gear118Raw=TESLA_GEAR_R;passive=true;lightingService();passive=false;
+ ui[2]=0x24;
+ lightingObserve(P4_CHASSIS,0x273,8,ui,3,now);
+ lightingObserve(P4_BODY,0x273,7,ui,3,now);
+ lightingService();assert(sent.size()==6);
+ observeUi();txSuccess=false;lightingService();assert(!lightingState.fogApplied);
+ txSuccess=true;now+=50;lightingService();assert(lightingState.fogApplied);
+ server.args={{"reverseRearFog","0"}};httpLightingUpdate();
+ now+=50;lightingService();assert(!lightingState.fogApplied&&!memcmp(ui,sent.back().data,8));
+ n=sent.size();now+=1001;fresh();reverseFogEnabled=true;lightingService();assert(sent.size()==n);
+ observeUi();canTxBarrierState.epoch++;lightingService();assert(sent.size()==n);
+
+ // Reverse assist is independent of AP, including AP transitions in R.
+ for(bool ap : {false,true}){
+   for(uint8_t exitGear : {TESLA_GEAR_P,TESLA_GEAR_N,TESLA_GEAR_D}){
+     reset();gateAPActive=ap;assert(lightingApSnapshot(now)==ap);
+     assert(lightingSettingsSave(false,0,false,false,true));
+     gear118Raw=TESLA_GEAR_R;observeUi();lightingService();
+     assert(sent.size()==1&&lightingState.fogApplied);
+     for(int tick=0;tick<8;tick++){
+       now+=250;fresh();observeUi();lightingService();
+       assert(lightingState.fogApplied&&sent.size()==size_t(tick+2));
+       assert(sent.back().data[2]==0xa4);
+     }
+     now+=50;gear118Raw=exitGear;fresh();lightingService();
+     assert(!lightingState.fogApplied&&sent.size()==10&&!memcmp(ui,sent.back().data,8));
+     now+=100;lightingService();assert(sent.size()==10);
+   }
+   reset();gateAPActive=ap;gear118Raw=TESLA_GEAR_R;reverseFogEnabled=true;
+   ui[2]|=0x80;observeUi();lightingService();assert(sent.empty());
+   ui[2]=0x24;observeUi();lightingService();assert(lightingState.fogApplied);
+   gateAPActive=!ap;now+=500;lightingService();assert(lightingState.fogApplied);
+   now++;lightingService();assert(!lightingState.fogApplied&&sent.size()==2);
+   assert(!memcmp(ui,sent.back().data,8));
+ }
+
+ // In 3.39 an actual rear fog burst must not compete with reverse assist.
+ reset();gear118Raw=TESLA_GEAR_R;
+ assert(lightingSettingsSave(false,0,false,true,true));
+ fogTemplate();scroll(false);scroll(true);assert(lightingState.strobe.fogEdges);
+ lightingService();assert(lightingState.fogApplied && !lightingState.strobe.fogEdges);
+ assert(sent.size()==1);
+ now+=100;lightingService();assert(sent.size()==1);
+ gear118Raw=TESLA_GEAR_D;lightingService();assert(sent.size()==2&&!lightingState.fogApplied);
+ now+=100;lightingService();assert(sent.size()==2);
+ scroll(false);scroll(true);lightingService();assert(sent.size()==3);
+ assert(lightingState.strobe.fogOn);
+ gear118Raw=TESLA_GEAR_R;now+=100;lightingService();
+ assert(lightingState.fogApplied&&!lightingState.strobe.fogEdges&&!lightingState.strobe.fogRelease);
 }

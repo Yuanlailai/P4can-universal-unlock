@@ -1,4 +1,5 @@
 #pragma once
+#include "../summon_state_pure.h"
 #include "lighting_reference_pure.h"
 #include "lighting_ambient_pure.h"
 #include "../auto_blinker_pure.h"
@@ -14,7 +15,9 @@ struct LightingTemplate {
 struct LightingRuntime {
   LightingStrobeRuntime strobe;
   uint32_t epoch=0;
-  LightingTemplate stalk, body;
+  LightingTemplate stalk, body, fog;
+  bool fogApplied=false, fogPending=false, fogAttempted=false;
+  uint32_t lastFogAttempt=0;
   LightingAp1RunPure run={};
   LightingAp1PushPure train={};
   LightingDynHighPure dynamic={};
@@ -70,6 +73,8 @@ struct LightingRuntime {
 static portMUX_TYPE lightingSettingsMux=portMUX_INITIALIZER_UNLOCKED;
 static LightingRuntime lightingState;
 static bool lightingPermission=false;
+static bool reverseFogEnabled=false;
+static constexpr uint32_t REVERSE_FOG_SETTING=1u<<25;
 static uint8_t lightingBrakeMode=0;
 // 氛围闪设置：单独存 NVS key「ambBlink」，不动作者 features.lighting 位域
 // （bit3 远光爆闪 / bit4 后雾灯已被占用）。
@@ -107,7 +112,7 @@ static bool lightingApSnapshot(uint32_t now) {
 static void lightingSettingsLoad(){
   Preferences p;uint32_t raw=0;
   if(p.begin("features",true)){raw=p.getUInt("lighting",0);p.end();}
-  if((raw&~0x11fu)==0u&&(raw&0x100u)&&((raw>>1)&3u)<=2u){lightingPermission=(raw&1u)!=0;lightingBrakeMode=(raw>>1)&3u;lightingHighStrobePermission=(raw&8u)!=0;lightingRearFogPermission=(raw&16u)!=0;}
+  if((raw&~(0x11fu|REVERSE_FOG_SETTING))==0u&&(raw&0x100u)&&((raw>>1)&3u)<=2u){reverseFogEnabled=(raw&REVERSE_FOG_SETTING)!=0;lightingPermission=(raw&1u)!=0;lightingBrakeMode=(raw>>1)&3u;lightingHighStrobePermission=(raw&8u)!=0;lightingRearFogPermission=(raw&16u)!=0;}
   // 时长：独立 key，缺省 6 s；越界回退到 6 s，不动作者位域。
   uint32_t secs=0;
   if(p.begin("features",true)){secs=p.getUInt("lightingSec",0);p.end();}
@@ -331,11 +336,11 @@ static bool lightingSecsSave(uint8_t highSec,uint8_t fogSec){
   if(saved){portENTER_CRITICAL(&lightingSettingsMux);lightingHighSec=highSec;lightingFogSec=fogSec;lightingState.strobe.manualStop=(highSec==LIGHTING_SEC_MANUAL);portEXIT_CRITICAL(&lightingSettingsMux);}
   xSemaphoreGive(canTxBarrierMutex);return saved;
 }
-static bool lightingSettingsSave(bool permission,uint8_t brakeMode,bool highStrobe=false,bool rearFog=false){
+static bool lightingSettingsSave(bool permission,uint8_t brakeMode,bool highStrobe=false,bool rearFog=false,bool reverseFog=reverseFogEnabled){
   if(brakeMode>2u||!canTxBarrierMutex||xSemaphoreTake(canTxBarrierMutex,pdMS_TO_TICKS(100))!=pdTRUE)return false;
   Preferences p;bool saved=false;
-  if(p.begin("features",false)){const uint32_t value=0x100u|(permission?1u:0u)|(uint32_t(brakeMode)<<1)|(highStrobe?8u:0u)|(rearFog?16u:0u);saved=p.putUInt("lighting",value)==sizeof(uint32_t)&&p.getUInt("lighting",0)==value;p.end();}
-  if(saved){portENTER_CRITICAL(&lightingSettingsMux);if(permission!=lightingPermission||!permission){lightingState.run={};lightingState.train={};}if(brakeMode!=lightingBrakeMode)lightingDynHighResetPure(lightingState.dynamic);lightingStrobeConfigure(lightingState.strobe,highStrobe,rearFog);lightingHighStrobePermission=highStrobe;lightingRearFogPermission=rearFog;lightingPermission=permission;lightingBrakeMode=brakeMode;portEXIT_CRITICAL(&lightingSettingsMux);}
+  if(p.begin("features",false)){const uint32_t value=(reverseFog?REVERSE_FOG_SETTING:0u)|0x100u|(permission?1u:0u)|(uint32_t(brakeMode)<<1)|(highStrobe?8u:0u)|(rearFog?16u:0u);saved=p.putUInt("lighting",value)==sizeof(uint32_t)&&p.getUInt("lighting",0)==value;p.end();}
+  if(saved){portENTER_CRITICAL(&lightingSettingsMux);if(permission!=lightingPermission||!permission){lightingState.run={};lightingState.train={};}if(brakeMode!=lightingBrakeMode)lightingDynHighResetPure(lightingState.dynamic);lightingStrobeConfigure(lightingState.strobe,highStrobe,rearFog);lightingHighStrobePermission=highStrobe;lightingRearFogPermission=rearFog;reverseFogEnabled=reverseFog;lightingPermission=permission;lightingBrakeMode=brakeMode;portEXIT_CRITICAL(&lightingSettingsMux);}
   xSemaphoreGive(canTxBarrierMutex);return saved;
 }
 static void lightingObserve(uint8_t bus,uint32_t id,uint8_t dlc,const uint8_t *data,uint32_t epoch,uint32_t ms){
@@ -349,6 +354,15 @@ static void lightingObserve(uint8_t bus,uint32_t id,uint8_t dlc,const uint8_t *d
     s.brake[i]=i==0?lightingDecodeBrake145Pure(data,dlc):lightingDecodeBrake39DPure(data,dlc);s.brakeMs[i]=ms;s.brakeSeen[i]=true;
   }
   if(bus==P4_BODY){
+    if(id==LIGHTING_ID_VEHICLE_CONTROL && dlc==8u){
+      auto &t=s.fog;
+      // An identical ON frame could be a driver request or a loopback.
+      // In either case yield until the next native OFF template.
+      memcpy(t.data,data,8);
+      t.valid=true;
+      t.ms=ms;
+      s.fogPending=true;
+    }
     lightingStrobeObserveFog(s.strobe,id,dlc,data,ms);
     if(id==0x3f5u&&dlc>=5u){s.beam5=lightingHighBeamControlStatePure(data);s.beamD4=data[4];s.beam5Ms=ms;}
     if(id==0x3f6u&&dlc>=1u){s.beam6=lightingHighBeamLeftStatusPure(data);s.beam6Ms=ms;}
@@ -537,6 +551,50 @@ static bool lightingAmbientStepLocked(LightingRuntime &s,uint32_t now,CanFrame &
   out.can_id=0x679u;out.can_dlc=7;memcpy(out.data,frame,7);
   return true;
 }
+// Called under the TX barrier. Reassert once per native UI update, never
+// synthesize a control frame or clear a driver-requested rear fog light.
+static void lightingReverseFogService(uint32_t epoch,bool transport,bool reverse){
+  CanFrame out={};
+  out.bus=P4_BODY;
+  out.can_id=LIGHTING_ID_VEHICLE_CONTROL;
+  out.can_dlc=8;
+  bool send=false,apply=false;
+  portENTER_CRITICAL(&lightingSettingsMux);
+  auto &s=lightingState;
+  auto &t=s.fog;
+  const uint32_t now=millis();
+
+  if(!transport || s.epoch!=epoch || !t.valid || uint32_t(now-t.ms)>1000u){
+    t={};
+    s.fogApplied=s.fogPending=s.fogAttempted=false;
+  }else if(t.data[LIGHTING_273_D2]&LIGHTING_273_REAR_FOG_MASK){
+    // Native request takes ownership, including on exit from R.
+    s.fogApplied=s.fogPending=false;
+  }else{
+    apply=reverseFogEnabled && reverse;
+    const bool due=apply ? (!s.fogApplied || s.fogPending) : s.fogApplied;
+    if(due && (!s.fogAttempted || uint32_t(now-s.lastFogAttempt)>=50u)){
+      memcpy(out.data,t.data,8);
+      if(apply)out.data[LIGHTING_273_D2]|=LIGHTING_273_REAR_FOG_MASK;
+      s.lastFogAttempt=now;
+      s.fogAttempted=true;
+      s.fogPending=false;
+      send=true;
+    }
+  }
+  portEXIT_CRITICAL(&lightingSettingsMux);
+  if(!send)return;
+  const bool ok=p4CanSendFrame(&out)==ESP_OK;
+  portENTER_CRITICAL(&lightingSettingsMux);
+  if(ok)lightingTxOk++;else lightingTxFail++;
+  if(s.epoch==epoch){
+    if(ok){
+      s.fogApplied=apply;
+    }else s.fogPending=true;
+  }
+  portEXIT_CRITICAL(&lightingSettingsMux);
+}
+
 static void lightingService(){
   // 上电补发优先：0x331 首帧成功发出前（最多 5 s），灯光不抢 TX 屏障、
   // 不占 TWAI 队列。由 feifanEapNrTick() 更新，总开关
@@ -549,6 +607,7 @@ static void lightingService(){
   const bool ap=lightingApSnapshot(now);
   portENTER_CRITICAL(&stateMux);
   const uint8_t gear=gear118Raw;const uint32_t gearMs=gear118Ms;
+  const bool reverse=gear==TESLA_GEAR_R && gearMs!=0u && uint32_t(now-gearMs)<=500u;
   portEXIT_CRITICAL(&stateMux);
   portENTER_CRITICAL(&nagCtxMux);
   const bool speedValid=nagCtx.vehicleSpeedValid&&uint32_t(now-nagCtx.lastVehicleSpeedMs)<=500u;
@@ -594,6 +653,16 @@ static void lightingService(){
       if(!wasSpent&&s.train.spent)s.rearmFailCount++;
     }
     // Own four-frame train yields to normal blinker work; never replace a real stalk action.
+    // A real strobe exists in 3.39. Cancel its burst while reverse assist
+    // owns the lamp, including the final restore. Never resume stale edges.
+    const bool reverseActive=reverseFogEnabled && reverse;
+    if(reverseActive || s.fogApplied){
+      if(s.strobe.fogOn) s.fogApplied=true;
+      s.strobe.fogEdges=0;
+      s.strobe.fogRelease=s.strobe.fogOn=false;
+      s.strobe.fogPressCount=0;
+      s.strobe.fogStallMs=0;
+    }
     strobeKind=lightingStrobePrepare(s.strobe,s.stalk,now,blinkerBusy,out);
     if(strobeKind){send=true;}
     else if(train&&!lightingStrobeOwns249(s.strobe)&&!blinkerBusy&&s.stalk.valid&&uint32_t(now-s.stalk.ms)<=200u&&uint32_t(now-s.lastStalkAttempt)>=10u&&((s.stalk.data[1]>>4)&3u)==0u&&(s.stalk.data[2]&15u)==0u){
@@ -641,6 +710,7 @@ static void lightingService(){
     const esp_err_t ambResult=p4CanSendFrame(&ambOut);
     if(ambResult==ESP_OK)lightingAmbientTxOk++;else lightingAmbientTxFail++;
   }
+  if(strobeKind!=2u)lightingReverseFogService(epoch,transport,reverse);
   xSemaphoreGive(canTxBarrierMutex);
 }
 // 爆闪时长守护：远光到点自动停、后雾灯按配置秒数换算边沿数。

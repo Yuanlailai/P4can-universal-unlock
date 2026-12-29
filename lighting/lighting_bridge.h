@@ -79,6 +79,7 @@ static String ffLightingConfigJson() {
   const bool ap = lightingPermission;
   const bool strobe = lightingHighStrobePermission;
   const bool fog = lightingRearFogPermission;
+  const bool reverseFog = reverseFogEnabled;
   const uint8_t brakeMode = lightingBrakeMode;
   const bool running = lightingState.run.running;
   const bool strobeRunning = lightingState.strobe.high.armed;
@@ -124,6 +125,7 @@ static String ffLightingConfigJson() {
   j += "\"apForcedHighBeam\":"; j += ap ? "true" : "false";
   j += ",\"highBeamStrobe\":";  j += strobe ? "true" : "false";
   j += ",\"rearFogStrobe\":";   j += fog ? "true" : "false";
+  j += ",\"reverseRearFog\":";   j += reverseFog ? "true" : "false";
   j += ",\"dynamicBrakeMode\":"; j += String((unsigned)brakeMode);
   j += ",\"running\":"; j += running ? "true" : "false";
   j += ",\"apActive\":"; j += lightingApSnapshot(millis()) ? "true" : "false";
@@ -211,6 +213,7 @@ static void httpFfLightingStats() {
 static void httpFfLightingUpdate() {
   portENTER_CRITICAL(&lightingSettingsMux);
   bool permission = lightingPermission, highStrobe = lightingHighStrobePermission;
+  bool reverseFog = reverseFogEnabled;
   bool rearFog = lightingRearFogPermission; uint8_t mode = lightingBrakeMode;
   bool ambEnabled = lightingAmbientEnabled;
   uint8_t ambPreset = lightingAmbientPreset, ambMode = lightingAmbientMode;
@@ -341,7 +344,7 @@ static void httpFfLightingUpdate() {
     reqFogSec = (uint8_t)n;
   }
   if (!server.hasArg("apForcedHighBeam") && !server.hasArg("highBeamStrobe")
-      && !server.hasArg("rearFogStrobe") && !server.hasArg("dynamicBrakeMode")
+      && !server.hasArg("reverseRearFog") && !server.hasArg("rearFogStrobe") && !server.hasArg("dynamicBrakeMode")
       && !hasSec && !hasHighTrig && !hasFogTrig && !hasHalf && !hasShare
       && !hasAmbBlink && !hasAmbPreset && !hasAmbMode
       && !hasAmbHi && !hasAmbLo && !hasAmbRate && !hasAmbColor2) {
@@ -352,6 +355,13 @@ static void httpFfLightingUpdate() {
   }
   if (server.hasArg("highBeamStrobe") && !ffLightHttpBool("highBeamStrobe", highStrobe)) {
     server.send(400, "application/json", "{\"error\":\"invalid-strobe\"}"); return;
+  }
+  if (server.hasArg("reverseRearFog")) {
+    const String value = server.arg("reverseRearFog");
+    if (value != "0" && value != "1") {
+      server.send(400, "application/json", R"({"error":"invalid-reverse-rear-fog"})"); return;
+    }
+    reverseFog = value == "1";
   }
   if (server.hasArg("rearFogStrobe") && !ffLightHttpBool("rearFogStrobe", rearFog)) {
     server.send(400, "application/json", "{\"error\":\"invalid-fog\"}"); return;
@@ -386,8 +396,8 @@ static void httpFfLightingUpdate() {
   }
   // 只有带开关参数时才写作者的开关位域；纯时长请求不动开关。
   const bool hasSwitch = server.hasArg("apForcedHighBeam") || server.hasArg("highBeamStrobe")
-      || server.hasArg("rearFogStrobe") || server.hasArg("dynamicBrakeMode");
-  if (hasSwitch && !lightingSettingsSave(permission, mode, highStrobe, rearFog)) {
+      || server.hasArg("reverseRearFog") || server.hasArg("rearFogStrobe") || server.hasArg("dynamicBrakeMode");
+  if (hasSwitch && !lightingSettingsSave(permission, mode, highStrobe, rearFog, reverseFog)) {
     server.send(503, "application/json", "{\"error\":\"save-failed-or-busy\"}"); return;
   }
   if ((hasAmbBlink || hasAmbPreset || hasAmbMode) &&

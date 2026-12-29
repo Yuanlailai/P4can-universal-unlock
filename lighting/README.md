@@ -78,3 +78,28 @@ Host verification (from the project root, Linux/WSL with g++):
 g++ -std=c++17 -Wall -Wextra -Werror -Wno-unused-function -fsanitize=address,undefined -I . tests/test_lighting_runtime.cpp -o /tmp/p4_lighting_test
 /tmp/p4_lighting_test
 ```
+
+## Reverse rear fog assist (3.39)
+
+Ported from feature/reverse-rear-fog at 0cd0ba4. The independent
+`reverseRearFog` switch defaults to off and is stored in bit 25 of the
+`features/lighting` word. Disable it before downgrading to versions
+that reject unknown bits. The stats field reflects the saved permission,
+not a measured lamp state. The update endpoint accepts 0 or 1.
+
+Assist works with AP active or inactive. An AP change alone does not
+start or stop it. P, N and D all return control to the car.
+With a fresh reverse indication (500 ms) and a fresh original lighting
+template (1 s), assist requests steady rear fog illumination. The car's
+own ON request takes precedence, including an indistinguishable echo.
+On leaving reverse, disabling assist, or gear timeout, restore the latest
+valid original request only if assist previously took control. Passive
+mode, expired templates and recovery discard pending requests.
+
+Unlike the earlier preview firmware, 3.39 also has an active fog strobe.
+Assist cancels a burst, suppresses new bursts while it owns the lamp,
+and does not resume a canceled burst after leaving reverse. A new
+gesture is required. The strobe permission is preserved.
+
+Host tests cover request handling, not vehicle acceptance or lamp output.
+Bench and vehicle verification remain outstanding.

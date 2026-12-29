@@ -1285,6 +1285,7 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
 <div class="labControlRow"><div><div class="labControlTitle">远光灯爆闪时长</div><div class="labControlSub">仅限制三连按触发后的最长时长。再按一次可提前停止，按住模式不受此限制。</div></div><select aria-label="远光灯爆闪时长" class="selectArrow labSelect" id="lightingHighSec" disabled><option value="0">手动停止（不限时）</option><option value="2">2 秒</option><option value="3">3 秒</option><option value="4">4 秒</option><option value="5">5 秒</option><option value="6">6 秒</option><option value="8">8 秒</option><option value="10">10 秒</option><option value="12">12 秒</option><option value="15">15 秒</option></select></div>
 <div class="labControlRow"><div><div class="labControlTitle">远光灯爆闪频率</div><div class="labControlSub">向左加快，向右减慢。两种手势均适用。</div></div><div class="labRangeWrap"><input aria-label="远光灯爆闪频率" class="labRange" id="lightingHighHalf" type="range" min="40" max="250" step="10" value="70" disabled/><div class="labRangeVal" id="lightingHighHalfVal">7.1 Hz</div></div></div>
 <div class="labControlRow"><div><div class="labControlTitle">远近光占空比</div><div class="labControlSub">设置每个周期内远光灯点亮的时间占比。向左增加，向右减少。远光和近光各需至少 40 毫秒，频率越高，可调范围越小。</div></div><div class="labRangeWrap"><input aria-label="远近光占空比" class="labRange" id="lightingHighShare" type="range" min="20" max="80" step="1" value="50" disabled/><div class="labRangeVal" id="lightingHighShareVal">远光 50% · 近光 50%</div></div></div>
+<div class="labControlRow"><div><div class="labControlTitle">倒车后雾灯补光</div><div class="labControlSub">挂入 R 挡时请求后雾灯常亮，退出 R 挡后交还原车控制。补光期间暂停后雾灯爆闪，原车手动开启优先。</div></div><label class="toggle"><input aria-label="倒车后雾灯补光" id="reverseRearFog" type="checkbox" disabled/><span class="track"></span></label></div>
 <div class="labControlRow"><div><div class="labControlTitle">后雾灯爆闪</div><div class="labControlSub">在下方选择触发方式。双击不影响音量，旧版手势可能改变音量。</div></div><label class="toggle"><input aria-label="后雾灯爆闪" id="lightingRearFog" type="checkbox" disabled/><span class="track"></span></label></div><div class="labControlRow"><div><div class="labControlTitle">后雾灯触发方式</div><div class="labControlSub">快速按两次左滚轮开始爆闪，再双击一次可提前停止。旧版手势为按住右滚轮并向下滚动左滚轮，可能改变音量。</div></div><select aria-label="后雾灯触发方式" class="selectArrow labSelect" id="lightingFogTrig" disabled><option value="1">双击左滚轮（默认）</option><option value="0">旧版组合手势</option></select></div>
 <div class="labControlRow"><div><div class="labControlTitle">后雾灯爆闪时长</div><div class="labControlSub">根据所选时长计算闪烁次数，每半个周期为 100 毫秒。</div></div><select aria-label="后雾灯爆闪时长" class="selectArrow labSelect" id="lightingFogSec" disabled><option value="2">2 秒</option><option value="3">3 秒</option><option value="4">4 秒</option><option value="5">5 秒</option><option value="6">6 秒</option><option value="8">8 秒</option><option value="10">10 秒</option><option value="12">12 秒</option><option value="15">15 秒</option></select></div>
 <div class="labControlRow"><div><div class="labControlTitle">动态刹车灯</div><div class="labControlSub">刹车灯闪烁以提醒后车。仅在 D 挡且车速超过 8 公里/小时时生效。</div></div><select aria-label="动态刹车灯" class="selectArrow labSelect" id="lightingBrake" disabled><option value="0">关闭</option><option value="1">轻踩</option><option value="2">重踩</option></select></div>
@@ -1692,6 +1693,8 @@ function renderLighting(s){
   const ap=$("lightingAp"), hs=$("lightingHighStrobe"), rf=$("lightingRearFog"), br=$("lightingBrake");
   if(ap){ap.checked=!!s?.apForcedHighBeam;ap.disabled=busy||!ready||!s.stalkSupported;}
   if(hs){hs.checked=!!s?.highBeamStrobe;hs.disabled=busy||!highReady;}
+  const reverse=$("reverseRearFog");
+  if(reverse){reverse.checked=s?.reverseRearFog===true;reverse.disabled=busy||typeof s?.reverseRearFog!=='boolean';}
   if(rf){rf.checked=!!s?.rearFogStrobe;rf.disabled=busy||!ready;}
   if(br){br.value=String(s?.dynamicBrakeMode??0);br.disabled=busy||!ready;}
   lightingSetValue('lightingHighTrig',s?.highTrig??0);
@@ -1755,7 +1758,7 @@ async function fetchLighting(){
 }
 async function updateLighting(key){
   if(lightingBusy||!lightingSaved)return;
-  const map={apForcedHighBeam:'lightingAp',highBeamStrobe:'lightingHighStrobe',rearFogStrobe:'lightingRearFog',ambientBlink:'lightingAmbient'};
+  const map={apForcedHighBeam:'lightingAp',highBeamStrobe:'lightingHighStrobe',reverseRearFog:'reverseRearFog',rearFogStrobe:'lightingRearFog',ambientBlink:'lightingAmbient'};
   let value;
   if(key==='highShare'){const e=$("lightingHighShare");value=String(100-(e&&e.value!==''?Number(e.value):50));}
   else if(key==='ambientPreset')value=String(window.lightingAmbientPreset||5);
@@ -1768,7 +1771,7 @@ async function updateLighting(key){
 }
 window.fetchLighting=fetchLighting;window.updateLighting=updateLighting;window.lightingAmbientPreset=5;
 window.setAmbientPreset=function(preset){if(lightingBusy||!lightingSaved)return;window.lightingAmbientPreset=preset;updateLighting('ambientPreset');};
-[['lightingHighStrobe','highBeamStrobe'],['lightingRearFog','rearFogStrobe'],['lightingAp','apForcedHighBeam'],['lightingBrake','dynamicBrakeMode'],['lightingHighTrig','highTrig'],['lightingHighSec','highSec'],['lightingFogTrig','fogTrig'],['lightingFogSec','fogSec'],['lightingAmbient','ambientBlink'],['lightingAmbientMode','ambientMode'],['lightingAmbientColor2','ambientColor2']].forEach(([id,key])=>{const e=$(id);if(e)e.onchange=()=>updateLighting(key);});
+[['lightingHighStrobe','highBeamStrobe'],['reverseRearFog','reverseRearFog'],['lightingRearFog','rearFogStrobe'],['lightingAp','apForcedHighBeam'],['lightingBrake','dynamicBrakeMode'],['lightingHighTrig','highTrig'],['lightingHighSec','highSec'],['lightingFogTrig','fogTrig'],['lightingFogSec','fogSec'],['lightingAmbient','ambientBlink'],['lightingAmbientMode','ambientMode'],['lightingAmbientColor2','ambientColor2']].forEach(([id,key])=>{const e=$(id);if(e)e.onchange=()=>updateLighting(key);});
 [['lightingHighHalf','highHalf','lightingHalfDirty'],['lightingHighShare','highShare','lightingShareDirty'],['lightingAmbientHi','ambientHi','ambientHiDirty'],['lightingAmbientLo','ambientLo','ambientLoDirty'],['lightingAmbientRate','ambientRate','ambientRateDirty']].forEach(([id,key,dirty])=>{const e=$(id);if(!e)return;e.oninput=()=>{window[dirty]=true;renderLighting(lightingSaved);};e.onchange=()=>updateLighting(key);});
 const lightingSwatches=$("lightingAmbientColors");
 if(lightingSwatches&&!lightingSwatches.dataset.ready){
