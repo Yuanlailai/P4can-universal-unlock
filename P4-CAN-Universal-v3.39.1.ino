@@ -1,4 +1,4 @@
-// P4-CAN Universal v3.39.0 - Model 3/Y / Model YL firmware
+// P4-CAN Universal v3.39.1 - Model 3/Y / Model YL firmware
 
 #include <Arduino.h>
 #include <WiFi.h>
@@ -79,7 +79,7 @@
 #include "text_format_arduino.h"
 #include "json_writer_arduino.h"
 
-#define FW_VERSION "v3.39.0"
+#define FW_VERSION "v3.39.1"
 
 
 #include "p4can_core_state.h"

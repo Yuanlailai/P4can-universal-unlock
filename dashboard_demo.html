@@ -204,8 +204,7 @@ body.p4-2027 .apStateDot{width:8px;height:8px;border-radius:50%;background:var(-
 body.p4-2027 .mode,body.p4-2027 .page[data-page="home"] .mode{margin:13px 0 11px;font-size:clamp(54px,18vw,72px);line-height:.9;font-weight:300;letter-spacing:-.06em;white-space:nowrap;color:var(--accent)!important;transition:color .6s}
 body.p4-2027 .modeSub{overflow:hidden;color:var(--field-ink);font-size:15px;line-height:1.4;white-space:nowrap;text-overflow:ellipsis;opacity:.85}
 body.p4-2027 .metrics,body.p4-2027 #homeMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px;margin-top:29px;padding:0;background:transparent;border:0;border-radius:0;overflow:visible;box-shadow:none}
-body.p4-2027 #homeMetrics{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-@media(max-width:600px){body.p4-2027 #homeMetrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+body.p4-2027 #homeMetrics{grid-template-columns:repeat(auto-fit,minmax(40%,1fr))!important}
 
 body.p4-2027 .metric,body.p4-2027 #homeMetrics .metric{min-width:0;padding:12px 2px 0;background:transparent;border-top:1px solid currentColor;text-align:center}
 body.p4-2027 .metric .k{margin-top:5px;font-size:11px;font-weight:400;line-height:1.2;color:var(--field-ink);opacity:.72;text-transform:none}
@@ -214,6 +213,23 @@ body.p4-2027 #homeBlinkMetric .v.blinkStateMedium{font-size:16px!important;lette
 body.p4-2027 .quickStrip,body.p4-2027 #homeQuickStrip{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px;margin:0;padding:0;background:transparent;border:0;border-radius:0;overflow:visible}
 body.p4-2027 #homeQuickStrip.tuCols2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 body.p4-2027 .quickMini{min-width:0;height:112px;padding:15px 8px 12px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;background:var(--card);border:0!important;border-radius:24px;color:var(--field-ink);transition:background .35s,color .35s}
+
+#homeQuickStrip .quickMini{position:relative;padding:13px 4px;justify-content:space-between}
+#homeQuickStrip .quickMini .qt{white-space:normal;line-height:1.15;min-height:22px}
+#homeQuickStrip .quickMini .qs,#homeQuickStrip .quickMini .toggle{margin-top:0}
+#homeQuickStrip .toggle{z-index:1}
+#homeQuickStrip .quickEdit{position:absolute;inset:0;width:100%;border:0;background:transparent;border-radius:inherit;cursor:pointer}
+#homeQuickStrip [data-source="lightingBrake"] .quickEdit[hidden]{display:none}
+#serviceQuickTile .quickAction{font-size:12px;border:1px solid currentColor;border-radius:20px;line-height:26px;padding:0 10px}
+#quickCard{margin:auto;position:fixed;inset:0;padding:20px;border:0;border-radius:24px;width:min(340px,90vw);max-height:85dvh;background:var(--surf);color:var(--field-ink);box-shadow:0 15px 65px #0003}
+#quickCard::backdrop{background:#10182066;backdrop-filter:blur(4px)}
+#quickTitle{font-size:18px;font-weight:600;text-align:center}
+#quickChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:18px 0}
+#quickCard button{font:inherit;font-size:14px;min-height:44px;padding:6px;border:0;border-radius:14px;background:var(--field);color:var(--field-ink);cursor:pointer}
+#quickCard #quickConfirm:disabled{opacity:.42;cursor:default}
+#quickCard button[aria-pressed=true],#quickCard #quickConfirm{background:var(--field-ink);color:var(--field)}
+#quickCard footer{display:flex;gap:8px}
+#quickCard footer button{flex:1}
 body.p4-2027 .quickMini:has(input:checked){background:var(--field-ink);color:var(--field)}
 body.p4-2027 .quickMini .qt{max-width:100%;font-size:14px;font-weight:600;line-height:1.2;white-space:nowrap;letter-spacing:-.02em}
 body.p4-2027 .quickMini .qs{max-width:100%;margin-top:5px;overflow:hidden;font-size:11px;line-height:1.2;white-space:nowrap;text-overflow:ellipsis;color:inherit;opacity:.72}
@@ -730,6 +746,19 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
 @media(max-width:1010px){#t2PreviewControls{position:relative;top:auto;left:auto;width:min(520px,calc(100% - 24px));margin:62px auto 12px;padding:14px 16px}#t2PreviewControls .previewControlsTitle{margin-bottom:10px}#t2PreviewControls .previewControlsLabel{margin-top:10px}}
 
 #t2PreviewControls summary{cursor:pointer;font-size:12px;font-weight:650}#t2PreviewControls[open] summary{margin-bottom:16px}
+#t2PreviewControls{position:relative;inset:auto;width:100%;margin:0 0 16px;padding:10px 12px;border:0;border-radius:20px;box-shadow:none;background:var(--card);color:var(--field-ink);overflow:hidden;z-index:auto}
+html[data-theme="dark"] #t2PreviewControls{background:var(--card);color:var(--field-ink)}
+#t2PreviewControls .demoBar{display:flex;align-items:center;justify-content:space-between;font-size:13px;margin:0 2px 6px}
+#demoPlay{color:inherit;background:transparent;border:0;padding:4px 0;font:inherit;cursor:pointer}
+#t2PreviewControls .previewApChoices{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#t2PreviewControls .previewApChoices button{font-size:13px;border:0;min-height:34px;background:var(--field);color:var(--field-ink)}
+#t2PreviewControls .previewApChoices button[aria-pressed=true]{background:var(--field-ink);color:var(--field)}
+#t2PreviewControls summary{padding:9px 2px 1px;opacity:.78;font-size:12px}
+#demoProgress{height:3px;background:var(--accent);position:absolute;inset:auto 0 0;transform-origin:left;transform:scaleX(0)}
+body.p4-2027 #homeMetrics{margin-top:14px}
+body.p4-2027 #apModeSub{font-variant-numeric:tabular-nums}
+body.p4-2027 .page[data-page="home"] .mode{font-size:clamp(46px,14vw,64px);margin:7px 0}
+body.p4-2027 #t2PreviewControls .previewModelChoices button{font-size:12px}
 </style>
 <script id="demo-api">(()=>{
   window.__p4Simulation=true;
@@ -738,7 +767,7 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
   const model=[1,2,3,4,5].includes(requestedModel)?requestedModel:3;
   const topology=model===1?1:2; // Internal routing follows the model; all three physical buses are present.
   const turn=topology===3?0:model===4&&Number(query.get('previewTurn'))!==1?2:1;
-  let ap=['OFF','AUTOSTEER','NOA','FSD'].includes(query.get('previewAp'))?query.get('previewAp'):'OFF';
+  let ap=['OFF','AUTOSTEER','NOA','FSD'].includes(query.get('previewAp'))?query.get('previewAp'):'NOA';
   let dasState={OFF:0,AUTOSTEER:3,NOA:5,FSD:6}[ap],apActive=ap!=='OFF',noaActive=ap==='NOA';
   const topologyName='BODY + CHASSIS + PARTY';
   const canA=model===1?'PARTY':'BODY',canB=model===1?'BODY':'CHASSIS';
@@ -790,11 +819,19 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
   const preheat={ok:true,enabled:true,supported:true,targetC:40,txOk:1200,txFail:0};
   const thermalDemoStart=Date.now();let thermalDemoMode='auto';
   window.__p4DemoThermalMode=value=>{if(['auto','bypass','ambient','series','parallel','off'].includes(value))thermalDemoMode=value;if(typeof fetchPreheat==='function')fetchPreheat();};
+  let demoPack=24,lastThermalSample=Date.now();
   function simulatedPreheat(){
-    const seconds=(Date.now()-thermalDemoStart)/1000,wave=Math.sin(seconds/8),heating=preheat.enabled;
+    const seconds=(Date.now()-thermalDemoStart)/1000,wave=Math.sin(seconds/8);
+    const dt=Math.min(5,(Date.now()-lastThermalSample)/1000);
+    lastThermalSample=Date.now();
+    if(preheat.enabled&&thermalDemoMode!=='off'&&demoPack<preheat.targetC)demoPack=Math.min(preheat.targetC,demoPack+dt*.32);
+    if(!preheat.enabled)demoPack=Math.max(16,demoPack-dt*.05);
+    const reached=demoPack>=preheat.targetC;
+    if(reached)preheat.enabled=false;
+    const heating=preheat.enabled;
     const mode=!heating?'off':thermalDemoMode==='auto'?['bypass','series','parallel','ambient'][Math.floor(seconds/12)%4]:thermalDemoMode;
-    const flowing=mode!=='off',pack=28+Math.sin(seconds/30)*1.2,power=heating&&flowing?7.2+wave*.4:0;
-    Object.assign(preheat,{active:heating,batteryWarm:false,blocked:false,blockedReason:'NONE',evalAgeMs:20,targetReached:false,autoOffReason:'NONE',tripId:'0x082',
+    const flowing=mode!=='off',pack=demoPack,power=heating&&flowing?7.2+wave*.4:0;
+    Object.assign(preheat,{active:heating,batteryWarm:false,blocked:false,blockedReason:'NONE',evalAgeMs:20,targetReached:reached,autoOffReason:reached?'TARGET':'NONE',tripId:'0x082',
       packSeen:true,packTempMinC:pack-1.5,packTempMaxC:pack+1.8,packTempAvgC:pack,
       bmsSeen:true,bmsPreconditionAllowed:true,bmsHeatingWorthwhile:pack<preheat.targetC,heatingActive:power>0,
       statorFrontSeen:true,statorRearSeen:true,statorHeatFrontKw:power/2,statorHeatRearKw:power/2,statorHeatKw:power,
@@ -815,6 +852,24 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
 
   function saveSimulation(){try{localStorage.setItem(savedKey,JSON.stringify({smartshift,chinaRestore:serviceSettings.chinaRestore,eapNr:serviceSettings.eap.enabled}))}catch(e){}}
   for(let n=1;n<=3;n++)Object.assign(homeFast.cantraffic,{['can'+n+'State']:1,['can'+n+'Ready']:true,['can'+n+'TrafficSeen']:true,['can'+n+'TrafficOnline']:true,['can'+n+'TrafficAgeMs']:n*8});
+  let lastDriveTick=performance.now();
+  function sampleDrive(){
+    const now=performance.now(),seconds=now/1000;
+    const elapsed=(now-lastDriveTick)/1000;
+    lastDriveTick=now;
+    const speed=ap==='OFF'?0:Math.round(({NOA:96,AUTOSTEER:70,FSD:42})[ap]+5*Math.sin(seconds*.65));
+    const turn=apActive&&blink.enabled&&Math.floor(seconds%8)<3?(Math.floor(seconds/8)%2?'right':'left'):'';
+    const torque=apActive?Number((.32*Math.sin(seconds*1.6)+.06*Math.sin(seconds*4)).toFixed(2)):0;
+    Object.assign(homeFast.nag,{torque,handsOnState:apActive?1:0});
+    Object.assign(nagStats,{torque,handsOnState:homeFast.nag.handsOnState});
+    Object.assign(homeFast.blink,{demoSpeed:speed,demoTurn:turn});
+    if(r79.txState==='ACTIVE'){
+      r79.txOk+=Math.round(elapsed*20);
+      r79.lastTxAgeMs=Math.round(4+now%40);
+    }else r79.lastTxAgeMs+=Math.round(elapsed*1000);
+    homeSlow.chipTemperatureC=Number((46.5+Math.sin(seconds/5)).toFixed(1));
+    for(let i=1;i<=3;i++)homeFast.cantraffic['can'+i+'TrafficAgeMs']=Math.round(3+(seconds*43*i)%28);
+  }
   window.__t2DemoRequests=[];
 
   window.XMLHttpRequest=class {constructor(){this.upload={};}open(){}setRequestHeader(){}send(){throw new Error('Firmware upload is unavailable in the offline demo');}abort(){}};
@@ -851,7 +906,7 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
      if(path==='/api/seat/config'){if(params.has('auto'))seat.autoEnabled=params.get('auto')==='1';if(params.has('returnUnoccupied'))seat.returnUnoccupied=params.get('returnUnoccupied')==='1';try{localStorage.setItem('p4DemoSeatControl',JSON.stringify({autoEnabled:seat.autoEnabled,returnUnoccupied:seat.returnUnoccupied}))}catch(e){}return send(seat);}
      if(path==='/api/seat/action'){const side=params.get('side')==='left'?'left':'right',action=params.get('action'),x=seat[side];if(action==='stop'){seat.left.action=0;seat.right.action=0;seat.lastResult='stop';}else if(action==='move'){x.action=3;x.txOk++;seat.lastResult='manual';}else if(action==='massage'){x.action=params.get('mode')==='0'?0:4;x.massage=Number(params.get('mode')||0);x.txOk++;seat.lastResult=x.massage?'massage':'massage off';}else if(action==='save'){const slot=params.get('slot')==='unocc'?'unoccSlot':'occSlot';x[slot]={...x.pos};x.txOk++;seat.lastResult='saved';}else if(action==='recall'){const slot=params.get('slot')==='unocc'?'unoccSlot':'occSlot';if(x[slot]?.valid){x.pos={...x[slot]};x.action=params.get('slot')==='unocc'?2:1;x.txOk++;seat.lastResult='recalled';}else{x.txFail++;seat.lastResult='no saved position';}}return send({ok:true,seat});}
     if(path.startsWith('/api/door-hazard/')){
-      const key='p4DemoDoorHazard',defaults={enabled:false,doors:15,holdSec:0},saved={...defaults,...JSON.parse(localStorage.getItem(key)||'{}')};
+      const key='p4DemoDoorHazard',defaults={enabled:true,doors:15,holdSec:0},saved={...defaults,...JSON.parse(localStorage.getItem(key)||'{}')};
       if(path.endsWith('/update')){
         if(params.has('enabled'))saved.enabled=params.get('enabled')==='1';
         if(params.has('doors'))saved.doors=Number(params.get('doors'))&15;
@@ -861,9 +916,9 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
       return send({...saved,ok:true,holdForever:saved.holdSec===65535,holdRemainMs:0,openBits:0,anyOpen:false,hazardOn:false,lightFresh:true,owned:false,closeLatch:false,autoOnAgeMs:0,tplSeen:true,tplAgeMs:12,want:false,expectOn:false,tries:0,txOk:0,txFail:0,retries:0,skips:0,userBlocks:0,triggers:0,rx3C2:0,rx3F5:0});
     }
     if(path.startsWith('/api/lighting/')){
-      const key='p4DemoLighting',defaults={apForcedHighBeam:false,highBeamStrobe:false,rearFogStrobe:false,dynamicBrakeMode:0,highTrig:0,highSec:6,fogTrig:1,fogSec:6,highHalf:70,highShare:50,ambientBlink:false,ambientPreset:5,ambientMode:0,ambientColor2:0,ambientHi:255,ambientLo:0,ambientRate:100},saved={...defaults,...JSON.parse(localStorage.getItem(key)||'{}')};
+      const key='p4DemoLighting',defaults={reverseRearFog:true,apForcedHighBeam:false,highBeamStrobe:false,rearFogStrobe:false,dynamicBrakeMode:0,highTrig:0,highSec:6,fogTrig:1,fogSec:6,highHalf:70,highShare:50,ambientBlink:false,ambientPreset:5,ambientMode:0,ambientColor2:0,ambientHi:255,ambientLo:0,ambientRate:100},saved={...defaults,...JSON.parse(localStorage.getItem(key)||'{}')};
       if(path.endsWith('/update')){
-        for(const field of ['apForcedHighBeam','highBeamStrobe','rearFogStrobe','ambientBlink'])if(params.has(field))saved[field]=params.get(field)==='1';
+        for(const field of ['apForcedHighBeam','highBeamStrobe','rearFogStrobe','reverseRearFog','ambientBlink'])if(params.has(field))saved[field]=params.get(field)==='1';
         for(const field of ['dynamicBrakeMode','highTrig','highSec','fogTrig','fogSec','highHalf','highShare','ambientPreset','ambientMode','ambientColor2','ambientHi','ambientLo','ambientRate'])if(params.has(field))saved[field]=Number(params.get(field));
         localStorage.setItem(key,JSON.stringify(saved));
       }
@@ -882,7 +937,7 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
     if(path.startsWith('/api/lab/driver-window/'))return send({ok:true,supported:model!==6&&topology===2,available:topology===2,pending:false,framesSent:0,requests:0,completed:0,txOk:0,txFail:0,blocked:0,availability:'READY',lastResult:'DEMO'});
     if(path==='/api/nag/h-profile/stats')return send({ok:true,config:{},presets:[],editable:true});
     if(path==='/api/ota/status')return send({ok:true,busy:false,state:'IDLE'});
-    if(path==='/api/sys'||path==='/api/system/stats')return send({fwVersion:'v3.39.0 (simulation)',uptime:125000,freeHeap:180000});
+    if(path==='/api/sys'||path==='/api/system/stats')return send({fwVersion:'v3.39.1 (simulation)',uptime:125000,freeHeap:180000});
     if(/\.(csv|txt|bin)$/.test(path))return new Response(path.endsWith('.csv')?'timestamp,bus,id,data\n0,DEMO,0x339,0000000000000000\n':'Offline demo — no vehicle data',{status:200});
 
     if(routePath==='/api/profile/status')return send(profile);
@@ -925,11 +980,12 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
     if(routePath==='/api/snapshot'){
       if(u.searchParams.get('groups')==='temperature')return send({chipTemperatureC:homeSlow.chipTemperatureC});
       const groups=u.searchParams.get('groups');
+      if(groups==='home-fast'||groups==='home-slow')sampleDrive();
       if(groups==='home-fast')return send({fast:homeFast,...(u.searchParams.has('slow')?{slow:homeSlow}:{})});
       if(groups==='home-slow')return send(homeSlow);
       if(groups==='lab-lite')return send({r79,alc:{alcValid:true,alcRaw:apActive?8:0,alcAgeMs:10,lane239Valid:true,lane239AgeMs:14,leftLaneExists:1,leftLineUsageRaw:2,leftForkRaw:0,rightLaneExists:1,rightLineUsageRaw:2,rightForkRaw:0},dmsNag:driverMonitoring});
-      if(groups==='settings-lite')return send({system:{fwVersion:'v3.39.0 (simulation)'},blink:{delayMs:300},summon:{sessionActive:false},s3xy,lab3f8:{alcMode:0},r79});
-      if(groups==='system')return send({system:{fwVersion:'v3.39.0 (simulation)'}});
+      if(groups==='settings-lite')return send({system:{fwVersion:'v3.39.1 (simulation)'},blink:{delayMs:300},summon:{sessionActive:false},s3xy,lab3f8:{alcMode:0},r79});
+      if(groups==='system')return send({system:{fwVersion:'v3.39.1 (simulation)'}});
       return send({});
     }
     return send({ok:true});
@@ -941,36 +997,7 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
 <script id="hardcore-echo-preview">(()=>{const original=window.fetch,key='p4HardcoreEcho',defaults={parkSummon:false,summonOnly:false,busMask:1};let config={...defaults};try{Object.assign(config,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){}if(![1,2,3].includes(config.busMask))config.busMask=1;const send=(v,status=200)=>new Response(JSON.stringify(v),{status,headers:{'Content-Type':'application/json'}});window.fetch=async(input,init={})=>{const u=new URL(typeof input==='string'?input:input.url,location.href),path=u.pathname.replace(/^\/[A-Za-z]:/,'');if(!path.startsWith('/api/r79/hardcore/'))return original(input,init);if(path.endsWith('/update')){const q=u.searchParams;if(init.method!=='POST'||q.size!==3||!['0','1'].includes(q.get('parkSummon'))||!['0','1'].includes(q.get('summonOnly'))||!['1','2','3'].includes(q.get('busMask')))return send({error:'invalid-settings'},400);config={parkSummon:q.get('parkSummon')==='1',summonOnly:q.get('summonOnly')==='1',busMask:Number(q.get('busMask'))};try{localStorage.setItem(key,JSON.stringify(config))}catch(e){}}const vehicle=await(await original("/api/summon/stats")).json();const summon=!!vehicle.summon,park=!!vehicle.parked;return send({...config,active:(config.parkSummon&&(park||summon))||(config.summonOnly&&summon),txOk:0,txFail:0});};})();</script>
 </head>
 <body class="p4-2027" data-ap="STANDBY">
-<details aria-label="Preview controls" id="t2PreviewControls"><summary>Demo controls · simulated vehicle</summary>
-  <div class="previewControlsEyebrow">P4-CAN · DEMO</div>
-  <div class="previewControlsTitle">Offline dashboard demo</div>
-  <div class="previewControlsLabel">AP state</div>
-  <div aria-label="AP state" class="previewApChoices" role="group">
-    <button data-preview-ap="OFF" type="button">OFF</button>
-    <button data-preview-ap="AUTOSTEER" type="button">AUTOSTEER</button>
-    <button data-preview-ap="NOA" type="button">NOA</button>
-    <button data-preview-ap="FSD" type="button">FSD</button>
-  </div>
-  <label class="previewControlsLabel" for="previewThermalMode">Thermal circuit · simulated</label>
-  <select id="previewThermalMode" aria-label="Simulated thermal circuit" style="width:100%;padding:8px;border-radius:10px;background:transparent;color:inherit;border:1px solid #888"><option value="auto">Auto · changes every 12 s</option><option value="bypass">Series Radiator Bypass</option><option value="series">Series</option><option value="parallel">Parallel</option><option value="ambient">Ambient Source</option><option value="off">Pumps stopped</option></select>
-  <div class="previewControlsLabel">Vehicle model</div>
-  <div aria-label="Vehicle model" class="previewModelChoices" role="group">
-    <button data-preview-model="1" type="button">Model Y/YL 2026</button>
-    <button data-preview-model="2" type="button">Y Juniper</button>
-    <button data-preview-model="3" type="button">Y Legacy</button>
-    <button data-preview-model="4" type="button">3 Highland</button>
-    <button data-preview-model="5" type="button">3 Legacy</button>
-  </div>
-  <div class="previewControlsNote">CAN1 BODY · CAN2 CHASSIS · CAN3 PARTY</div>
-  <div id="previewTurnWrap">
-    <div class="previewControlsLabel">Turn controls</div>
-    <div aria-label="Turn controls" class="previewTurnChoices" role="group">
-      <button data-preview-turn="1" type="button">Stalk</button>
-      <button data-preview-turn="2" type="button">Stalkless</button>
-    </div>
-  </div>
-  <p class="previewControlsNote">Preview data only. Selection does not change firmware settings or send CAN.</p>
-<div class="previewControlsNote">Simulated data only. Buttons never contact a vehicle or controller.</div></details>
+
 
 <section aria-label="Vehicle profile setup" class="setupShell" id="vehicleSetup">
 <div class="setupInner">
@@ -1008,18 +1035,53 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
 
 <header class="globaltop"><div class="logo">P4-CAN</div><span id="headerChipTemp" title="ESP32-P4" style="margin-inline-start:auto;margin-inline-end:10px;font-variant-numeric:tabular-nums;white-space:nowrap">— °C</span><div class="live" data-conn="">Connecting…</div></header>
 <main class="page active" data-page="home">
+<section id="t2PreviewControls">
+  <div class="demoBar"><strong>Simulation</strong><button type="button" id="demoPlay"></button></div>
+  <div aria-label="AP state" class="previewApChoices" role="group">
+    <button data-preview-ap="OFF" type="button">OFF</button>
+    <button data-preview-ap="AUTOSTEER" type="button">AP</button>
+    <button data-preview-ap="NOA" type="button">EAP</button>
+    <button data-preview-ap="FSD" type="button">FSD</button>
+  </div>
+  <details><summary>Model & thermal settings</summary>
+  <label class="previewControlsLabel" for="previewThermalMode">Thermal circuit · simulated</label>
+  <select id="previewThermalMode" aria-label="Simulated thermal circuit" style="width:100%;padding:8px;border-radius:10px;background:transparent;color:inherit;border:1px solid #888"><option value="auto">Auto · changes every 12 s</option><option value="bypass">Series Radiator Bypass</option><option value="series">Series</option><option value="parallel">Parallel</option><option value="ambient">Ambient Source</option><option value="off">Pumps stopped</option></select>
+  <div class="previewControlsLabel">Vehicle model</div>
+  <div aria-label="Vehicle model" class="previewModelChoices" role="group">
+    <button data-preview-model="1" type="button">Model Y/YL 2026</button>
+    <button data-preview-model="2" type="button">Y Juniper</button>
+    <button data-preview-model="3" type="button">Y Legacy</button>
+    <button data-preview-model="4" type="button">3 Highland</button>
+    <button data-preview-model="5" type="button">3 Legacy</button>
+  </div>
+  <div class="previewControlsNote">CAN1 BODY · CAN2 CHASSIS · CAN3 PARTY</div>
+  <div id="previewTurnWrap">
+    <div class="previewControlsLabel">Turn controls</div>
+    <div aria-label="Turn controls" class="previewTurnChoices" role="group">
+      <button data-preview-turn="1" type="button">Stalk</button>
+      <button data-preview-turn="2" type="button">Stalkless</button>
+    </div>
+  </div>
+  </details>
+  <div id="demoProgress"></div>
+</section>
 <section class="hero"><div class="modeRow"><span class="apStateDot"></span><span id="apModeLabel">Autopilot off</span></div><div class="mode" id="apMode">Standby</div><div class="modeSub" id="apModeSub">Waiting for Autopilot to engage.</div><div class="metrics" id="homeMetrics">
 <div class="metric"><div class="v" id="torque">—</div><div class="k" id="homeNagSignalLabel">Stock torque Nm</div></div>
-<div class="metric"><div class="v" id="homeS3xy">0 / 0</div><div class="k">S3XY</div></div>
 <div class="metric" id="homeBlinkMetric"><div class="v" id="blinkerState">—</div><div class="k">Blinker</div></div>
 <div class="metric visuallyHidden" id="homeNagMetric"><div class="v" id="nagState">—</div><div class="k">NAG</div></div>
 </div></section>
 <section class="card quickStrip threeCols tuCols3" id="homeQuickStrip">
-<div class="quickMini" id="nagQuickTile"><div class="qt">Nag Killer</div><div class="qs" id="nagModeSub">Mode —</div><label class="toggle"><input id="nagToggle" type="checkbox"/><span class="track"></span></label></div>
-<div class="quickMini" id="blinkQuickTile"><div class="qt">Auto Blinker</div><div class="qs" id="blinkSub">NOA only</div><label class="toggle"><input id="blinkToggle" type="checkbox"/><span class="track"></span></label></div>
-<div class="quickMini"><div class="qt">TLSSC</div><div class="qs">AP only</div><label class="toggle"><input id="tlsscToggle" type="checkbox"/><span class="track"></span></label></div>
-<div class="quickMini tuUiHidden" id="alcQuickTile"><div class="qt">Off-Highway ALC</div><div class="qs" id="alcQuickSub">OFF · STOCK</div><label class="toggle"><input id="alcQuickToggle" type="checkbox"/><span class="track"></span></label></div>
+<div class="quickMini" data-source="preheatToggle"><div class="qt">Preheat</div><div class="qs">—</div><label class="toggle"><input type="checkbox" disabled aria-label="Preheat"/><span class="track"></span></label></div>
+<div class="quickMini" data-source="lightingBrake"><div class="qt">Brake flash</div><div class="qs">Braking</div><button class="quickEdit" type="button" disabled hidden data-choice="lightingBrake" aria-label="Brake flash"></button><label class="toggle"><input type="checkbox" disabled aria-label="Brake flash"/><span class="track"></span></label></div>
+<div class="quickMini" data-source="autoShift_enabled"><div class="qt">SmartShift</div><div class="qs">D / R · Beta</div><label class="toggle"><input type="checkbox" disabled aria-label="SmartShift"/><span class="track"></span></label></div>
+<div class="quickMini" data-source="lightingHighStrobe"><div class="qt">High beam</div><div class="qs">—</div><button class="quickEdit" type="button" disabled data-choice="lightingHighSec" aria-label="High beam · Timer"></button><label class="toggle"><input type="checkbox" disabled aria-label="High beam"/><span class="track"></span></label></div>
+<div class="quickMini" data-source="lightingRearFog"><div class="qt">Rear fog</div><div class="qs">—</div><button class="quickEdit" type="button" disabled data-choice="lightingFogSec" aria-label="Rear fog · Timer"></button><label class="toggle"><input type="checkbox" disabled aria-label="Rear fog"/><span class="track"></span></label></div>
+<div class="quickMini" data-source="reverseRearFog"><div class="qt">Reverse fog</div><div class="qs">Reverse</div><label class="toggle"><input type="checkbox" disabled aria-label="Reverse fog"/><span class="track"></span></label></div>
+<div class="quickMini" data-source="doorHzEnabled"><div class="qt">Door hazards</div><div class="qs">Selected doors</div><label class="toggle"><input type="checkbox" disabled aria-label="Door hazards"/><span class="track"></span></label></div>
+<div class="quickMini" data-source="summonRangeToggle"><div class="qt">Unlimited</div><div class="qs">Summon</div><label class="toggle"><input type="checkbox" disabled aria-label="Unlimited"/><span class="track"></span></label></div>
+<div class="quickMini" id="serviceQuickTile"><div class="qt">Service mode</div><div class="qs">Vehicle screen</div><span class="quickAction">Enter ›</span><button class="quickEdit" type="button" id="homeServiceEnter" aria-label="Enter Service Mode" aria-haspopup="dialog"></button></div>
 </section>
+<dialog id="quickCard" aria-labelledby="quickTitle"><div id="quickTitle"></div><div id="quickChoices"></div><footer><button type="button" id="quickCancel">Cancel</button><button type="button" id="quickConfirm"></button></footer></dialog>
 <div class="homeInjectionGrid">
 <section class="card homeFeatureCard homeR79Card">
 <div class="homeInjectionCopy"><div class="homeFeatureK">Injection · R79</div><div class="homeFeatureV warn" id="homeR79State">Waiting for CAN data</div><div class="homeFeatureReason" id="homeR79Reason">—</div><div class="homeFeatureLast">Last TX <span id="homeR79Last">—</span> ago</div></div>
@@ -1579,7 +1641,6 @@ function tuHidePanel(p,dir){if(!p.classList.contains('show'))return;if(p.id==='p
 function tuHideAllPanels(dir){document.querySelectorAll('.panel.show').forEach(p=>tuHidePanel(p,dir))}
 function showPage(name){if(name==='devices'&&!s3xyEnabled)name='settings';currentPage=name;if(name==='settings')settingsLiteValid=false;tuHideAllPanels('back');window.scrollTo({top:0,left:0,behavior:'auto'});document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.dataset.page===name));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===name));window.scrollTo(0,0);setTimeout(()=>{if(typeof forcePoll==='function')forcePoll()},0)}
 document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
-$('homeS3xy').closest('.metric').style.cursor='pointer';$('homeS3xy').closest('.metric').onclick=()=>showPage('devices');
 function tuPollAfterMotion(el){let done=false;const finish=()=>{if(done)return;done=true;if(el?.id==='panelDiag'&&activeDiagBody()){pollTick(false);return}if(typeof forcePoll==='function')forcePoll()};if(!el){setTimeout(finish,0);return}el.addEventListener('animationend',finish,{once:true});setTimeout(finish,340)}
 function openPanel(id,backTo='',dir='fwd'){const diagAlias=diagSectionForPanel(id);if(diagAlias)id='panelDiag';if((id.startsWith('panelDevice')||id==='panelPair')&&!s3xyEnabled){showPage('settings');return;}tuHideAllPanels(dir);const p=$(id);if(!p)return;if(backTo)p.dataset.runtimeBack=backTo;else delete p.dataset.runtimeBack;p.classList.remove('closing');p.dataset.nav=dir;p.classList.add('show');p.scrollTop=0;if(id==='panelBatteryPreheat')$('thermalFold').open=true;if(id==='panelNag')loadNag();if(id==='panelWireless'&&typeof fetchWifi==='function')fetchWifi(true);if(diagAlias)setDiagSection(diagAlias);tuPollAfterMotion(p)}
 function closePanels(dir='back'){const shown=document.querySelector('.panel.show');tuHideAllPanels(dir);tuPollAfterMotion(shown)}
@@ -1600,7 +1661,7 @@ async function refreshHeaderTemperature(){
  }catch(e){showHeaderTemperature(null)}finally{headerTempBusy=false}
 }
 setInterval(refreshHeaderTemperature,5000);
-function setConn(good){if(!good)showHeaderTemperature(null);document.querySelectorAll('[data-conn]').forEach(e=>{if(otaUiPhase==='uploading'){e.textContent='Updating…';e.className='live busy';return}if(otaUiPhase==='rebooting'){e.textContent='Rebooting…';e.className='live busy';return}if(otaUiPhase==='reconnecting'){e.textContent='Reconnecting…';e.className='live busy';return}if(downloadInProgress){e.textContent=downloadProgress===null?'Downloading…':`Downloading… ${downloadProgress}%`;e.className='live busy';return}e.textContent=good?'Connected':'Disconnected';e.className='live'+(good?' ok':'')})}
+function setConn(good){if(!good)showHeaderTemperature(null);document.querySelectorAll('[data-conn]').forEach(e=>{if(otaUiPhase==='uploading'){e.textContent='Updating…';e.className='live busy';return}if(otaUiPhase==='rebooting'){e.textContent='Rebooting…';e.className='live busy';return}if(otaUiPhase==='reconnecting'){e.textContent='Reconnecting…';e.className='live busy';return}if(downloadInProgress){e.textContent=downloadProgress===null?'Downloading…':`Downloading… ${downloadProgress}%`;e.className='live busy';return}e.textContent=good?'Simulated':'Disconnected';e.className='live'+(good?' ok':'')})}
 function ok(){lastOk=Date.now();setConn(true)}setInterval(()=>{if(otaUiPhase!=='idle'){setConn(true);return}if(downloadInProgress){setConn(true);return}if(Date.now()-lastOk>4200)setConn(false)},700);
 async function downloadFile(url,name,label){return managedDownload(url,name,false)}
 function setDownloadProgress(value){downloadProgress=value===null?null:Math.max(0,Math.min(100,Math.round(Number(value)||0)));setConn(true)}
@@ -1672,7 +1733,7 @@ const autoShiftSwitches=['enabled','requireSeatbelt','steeringFallback','parkSte
 const autoShiftNumbers={maxKph:['maxSpeedKph',0,8],hardCutKph:['hardCutSpeedKph',1,30],cooldownMs:['cooldownMs',0,10000],obstacleCm:['obstacleThresholdCm',1,499],pDeg:['parkConfirmDeg',1,720],drDeg:['driveReverseConfirmDeg',1,720],obstacleDeg:['obstacleConfirmDeg',1,720],shiftLimit:['shiftLimit',0,255],parkSideThresholdCm:['parkSideThresholdCm',10,200],parkRearDeltaCm:['parkRearDeltaCm',50,450]};
 const autoShiftSelects=['protocol','speedBus','pressParkMode','scrollLP','scrollLN','scrollRP','scrollRN'];
 const autoShiftKeys=[...autoShiftSwitches,...autoShiftSelects,...Object.keys(autoShiftNumbers)];
-function renderSmartShift(s){ensureSmartShiftExtras();const cfg=s?.config||{};for(const key of autoShiftKeys){const el=$('autoShift_'+key);el.disabled=smartShiftBusy||!s||s.profileSupported!==true;if(autoShiftEditing.has(key)&&!smartShiftBusy)continue;if(autoShiftSwitches.includes(key))el.checked=key==='enabled'?!!s?.executionEnabled:!!cfg[key];else el.value=key==='protocol'?(s?.configuredProtocol||s?.protocol||'AUTO'):key==='speedBus'?(cfg.speedBus??2):(cfg[autoShiftNumbers[key]?.[0]||key]??el.defaultValue);}
+function renderSmartShift(s){queueMicrotask(syncQuickTiles);ensureSmartShiftExtras();const cfg=s?.config||{};for(const key of autoShiftKeys){const el=$('autoShift_'+key);el.disabled=smartShiftBusy||!s||s.profileSupported!==true;if(autoShiftEditing.has(key)&&!smartShiftBusy)continue;if(autoShiftSwitches.includes(key))el.checked=key==='enabled'?!!s?.executionEnabled:!!cfg[key];else el.value=key==='protocol'?(s?.configuredProtocol||s?.protocol||'AUTO'):key==='speedBus'?(cfg.speedBus??2):(cfg[autoShiftNumbers[key]?.[0]||key]??el.defaultValue);}
  for(const [field,toggle] of [['pDeg','parkSteeringFallback'],['drDeg','steeringFallback'],['obstacleDeg','requireSteering']])$('autoShift_'+field).disabled=smartShiftBusy||!s||!cfg[toggle]||s.profileSupported!==true;
   $('autoShiftState').textContent=s?.state||'Unavailable';$('autoShiftCandidate').textContent=s?(s.prearm?.candidate||s.target||'NONE')+' / '+(s.prearm?.source||s.source||'NONE'):'—';$('autoShiftReason').textContent=s?.reason||'—';$('autoShiftCounts').textContent=s?[s.engine?.sends||0,s.engine?.confirmations||0,s.engine?.failures||0].join(' / '):'—';$('autoShiftTemplates').textContent=s?(s.templates?.v12?.ready?'READY':'WAIT')+' / '+(s.templates?.v13V14?.ready?'READY':'WAIT'):'—';$('autoShiftWheelState').textContent=s?(s.scroll?.lastAction||'NONE')+' · '+(s.scroll?.pressed?'PRESSED':'released'):'—';$('autoShiftRadarState').textContent=s?(s.radar?.frontMinCm??'—')+' / '+(s.radar?.rearMinCm??'—')+' cm':'—';}
 async function fetchSmartShift(){const g=smartShiftGeneration;try{const s=await jget('/api/smartshift/stats');if(smartShiftBusy||g!==smartShiftGeneration)return;smartShiftSaved=s;renderSmartShift(s);}catch(e){if(smartShiftBusy||g!==smartShiftGeneration)return;smartShiftSaved=null;renderSmartShift(null);}}
@@ -1688,7 +1749,7 @@ window.lightingHalfDirty=false;window.lightingShareDirty=false;
 window.ambientHiDirty=false;window.ambientLoDirty=false;window.ambientRateDirty=false;
 function lightingSetValue(id,value){const e=$(id);if(e&&value!==undefined&&value!==null)e.value=String(value);return e;}
 function lightingSetDisabled(id,disabled){const e=$(id);if(e)e.disabled=!!disabled;}
-function renderLighting(s){
+function renderLighting(s){queueMicrotask(syncQuickTiles);
   const ready=!!s, busy=lightingBusy, highReady=ready&&s.highStrobeSupported!==false;
   const ap=$("lightingAp"), hs=$("lightingHighStrobe"), rf=$("lightingRearFog"), br=$("lightingBrake");
   if(ap){ap.checked=!!s?.apForcedHighBeam;ap.disabled=busy||!ready||!s.stalkSupported;}
@@ -1778,11 +1839,11 @@ if(lightingSwatches&&!lightingSwatches.dataset.ready){
   lightingSwatches.dataset.ready='1';
   [[255,255,255,'warm white'],[0,43,255,'blue'],[143,57,255,'purple'],[255,53,195,'magenta'],[255,0,0,'red'],[255,164,0,'orange'],[84,255,160,'mint']].forEach((color,index)=>{const b=document.createElement('button');b.type='button';b.className='ambSwatch';b.setAttribute('role','radio');b.setAttribute('aria-checked','false');b.setAttribute('aria-label',color[3]);b.style.background='rgb('+color[0]+','+color[1]+','+color[2]+')';b.style.color='rgb('+color[0]+','+color[1]+','+color[2]+')';b.onclick=()=>window.setAmbientPreset(index+1);lightingSwatches.appendChild(b);});
 }
-if($("lightingAp"))fetchLighting();
+
 
 
 let doorHazardSaved=null,doorHazardBusy=false,doorHazardDoors=15;
-function renderDoorHazard(s){
+function renderDoorHazard(s){queueMicrotask(syncQuickTiles);
   const ready=!!s, disabled=doorHazardBusy||!ready;
   const enabled=$("doorHzEnabled");
   if(enabled){enabled.checked=!!s?.enabled;enabled.disabled=disabled;}
@@ -1818,7 +1879,7 @@ window.fetchDoorHazard=fetchDoorHazard;
 const doorHzHoldEl=$("doorHzHold");if(doorHzHoldEl)doorHzHoldEl.onchange=()=>setDoorHazard('hold='+encodeURIComponent(doorHzHoldEl.value));
 const doorHzEnabledEl=$("doorHzEnabled");if(doorHzEnabledEl)doorHzEnabledEl.onchange=()=>setDoorHazard('enabled='+(doorHzEnabledEl.checked?'1':'0'));
 [['doorHzFL',1],['doorHzFR',2],['doorHzRL',4],['doorHzRR',8]].forEach(([id,mask])=>{const e=$(id);if(e)e.onchange=()=>{doorHazardDoors=e.checked?(doorHazardDoors|mask):(doorHazardDoors&~mask);setDoorHazard('doors='+doorHazardDoors);};});
-if($("doorHzEnabled"))fetchDoorHazard();
+
 
 let serviceSettingsSaved=null,serviceSettingsBusy=false,serviceSettingsGeneration=0;
 function renderServiceSettings(s){const e=s?.eap;$('serviceEnter').disabled=serviceSettingsBusy||!s?.canEnter;$('chinaRestore').disabled=serviceSettingsBusy||!s;$('chinaRestore').checked=!!s?.chinaRestore;$('chinaRestoreTx').textContent=s?s.restoreTxOk+' / '+s.restoreTxFail:'—';$('eapNrToggle').disabled=serviceSettingsBusy||!s||!e;$('eapNrToggle').checked=!!e?.enabled;$('eapNrStatus').textContent=!e?'Unavailable':!e.enabled?'Off':!e.prereq?'On · requires TLSSC Restore / supported chassis':!e.cacheValid?'On · waiting for first 0x331':'On · replay '+(e.replayOk||0)+' · fail '+(e.replayFail||0);}
@@ -1878,7 +1939,7 @@ function nagTsl9RouteInfo(){
 }
 function renderNagCfg(){
   if(!nagCfg)return;
-  syncChecks(['nagToggle','nagToggle2'],nagCfg.enabled);
+  syncChecks(['nagToggle2'],nagCfg.enabled);
   const ss=window.__p4NagTsl9Supported!==false,ts=window.__p4NagTorqueSupported!==false,tsl9=Number(nagCfg.method)===1&&ss,sq=Number(nagCfg.tsl9Sequence)===1?1:0,tw=Number(nagCfg.tsl9Window)===1?1:0,im=Number(nagCfg.tsl9InputMode)===1?1:0,lr=Number(nagCfg.tsl9LegacyRoute)===1?1:0,legacyRoute=!!nagCfg.tsl9LegacyRouteSelectable,tri=nagTsl9RouteInfo(),rt=tri.route,me=$('nagMethod');
   if(me){me.value=tsl9?'1':'0';me.options[0].disabled=!ts;me.options[1].textContent='TSL9 · '+tri.id;me.options[1].disabled=!ss;me.options[1].hidden=!ss;me.disabled=!(ts&&ss)}
   $('nagMethodDesc').textContent=tsl9?'TSL9 · '+rt:ts?'Torque · Party CAN A':'Unavailable';
@@ -1889,13 +1950,11 @@ function renderNagCfg(){
   $('tsl9RightPeriodicWrap').classList.toggle('tuUiHidden',!tsl9||!ss||!im);$('tsl9RightPeriodicToggle').checked=!!nagCfg.tsl9RightPeriodicEnabled;$('tsl9RightPeriodicToggle').disabled=!tsl9||!ss||!im;$('tsl9RightPeriodicInterval').value=String(nagCfg.tsl9RightPeriodicIntervalSeconds??30);$('tsl9RightPeriodicInterval').disabled=!tsl9||!ss||!im;
   $('tsl9LegacyRouteWrap').classList.toggle('tuUiHidden',!tsl9||!legacyRoute);$('tsl9LegacyRoute').value=String(lr);$('tsl9LegacyRoute').disabled=!tsl9||!legacyRoute;
   $('nagTorqueModeControls').classList.toggle('tuUiHidden',tsl9);$('nagTorqueLinks').classList.toggle('tuUiHidden',tsl9);if(tsl9){$('nagAdvancedCard').classList.add('tuUiHidden');$('nagAdvancedOpen').setAttribute('aria-expanded','false')}
-  for(const id of ['nagToggle','nagToggle2'])$(id).disabled=!window.__p4NagSupported;
+  for(const id of ['nagToggle2'])$(id).disabled=!window.__p4NagSupported;
   $('nagIgnoreApStateWrap').classList.toggle('tuUiHidden',tsl9||!ts);$('nagIgnoreApStateToggle').checked=!!nagCfg.ignoreApState;$('nagIgnoreApStateToggle').disabled=tsl9||!ts;
   $('nagPauseZeroToggle').checked=!!nagCfg.pauseAtZeroSpeed;$('nagPauseZeroToggle').disabled=tsl9||!ts;
   $('nagPauseLaneChangeToggle').checked=!!nagCfg.pauseDuringLaneChange;$('nagPauseLaneChangeToggle').disabled=tsl9||!ts;
   const rawMode=Number(nagCfg.mode),m=[0,1,3,7].includes(rawMode)?rawMode:7,isH=m===7,hi=nagModeHInfo(),ml=m===1?'Mode B · Burst / Pause':m===3?'Mode C · Random Walk':isH?hi.title:'Mode A';
-  const quickModeLabel=tsl9?(sq?'TSL9 · Extended':'TSL9 · V8.2'):m===0?'Mode A':m===1?'Mode B':m===3?'Mode C':isH?hi.quick:'Mode A';
-  $('nagModeSub').textContent=quickModeLabel;
   $('setNagDesc').textContent="Reduce steering-wheel reminders during Autopilot.";
   $('modeA').classList.toggle('primary',!tsl9&&m===0);$('modeB').classList.toggle('primary',!tsl9&&m===1);$('modeC').classList.toggle('primary',!tsl9&&m===3);$('modeH').classList.toggle('primary',!tsl9&&isH);
   for(const id of ['modeA','modeB','modeC','modeH'])if($(id))$(id).disabled=tsl9||!ts;
@@ -1915,7 +1974,7 @@ function blinkerNoaSessionName(s){const n=String(s?.noaSessionStateName||'').toU
 function renderHomeBlinkerState(s){const e=$('blinkerState');if(!e)return;const n=blinkerNoaSessionName(s);let label='Idle',tone='';if(!s?.enabled)label='Off';else if(s?.cancelPaused){label='Paused';tone='warn'}else if(n==='STABILIZATION'){const remainingMs=Number(s?.noaStabilizationRemainingMs),configuredSeconds=Number(s?.noaStabilizationSeconds),seconds=Number.isFinite(remainingMs)?Math.max(1,Math.ceil(remainingMs/1000)):Math.max(1,Number.isFinite(configuredSeconds)?Math.ceil(configuredSeconds):1);label=seconds+'s';tone='warn'}else if(n==='READY'){label='Ready';tone='good'}else if(n==='EXIT_WAIT'){label='Exit wait';tone='warn'}const size=label==='Exit wait'?' blinkStateMedium':'';e.textContent=label;e.className='v '+tone+size}
 function renderBlinkTx(s){const sel=$('blinkTxMode');if(sel&&document.activeElement!==sel)sel.value=String(Number(s?.txMode)||0);if($('blinkTxSource'))$('blinkTxSource').textContent=s?.txActiveSource||'NONE';if($('blinkTxLast'))$('blinkTxLast').textContent=(s?.txLastSource||'NONE')+' · '+(s?.txLastResult||'NONE')+(Number(s?.txLastDirection)?(' · DIR '+s.txLastDirection):'');if($('blinkTxRequests'))$('blinkTxRequests').textContent=(s?.txRequests||0)+' / '+(s?.txBlocked||0);if($('blinkTxCounts'))$('blinkTxCounts').textContent=(s?.txOk||0)+' / '+(s?.txFail||0)}
 // END BLINK DELAY EDIT
-async function fetchBlink(prefetched=null,epoch=blinkDelayEdit.epoch){try{const s=prefetched||await jget('/api/blinkA/stats');if(epoch!==blinkDelayEdit.epoch||blinkDelayEdit.saving)return;lastBlink=s;const noaSession=blinkerNoaSessionName(s),ap=renderApPresentation(s.dasState,s.dasStateValid);syncChecks(['blinkToggle','blinkToggle2'],s.enabled);const sub=ap.state==='AUTOSTEER'?'Waiting for NOA':'NOA only · '+(Number(s.delayMs)/1000).toFixed(1)+' s';$('blinkSub').textContent=sub;$('setBlinkDesc').textContent="Trigger turn signal automatically in NOA";renderHomeBlinkerState(s);$('blinkPanelState').textContent=!s.enabled?'Disabled':s.cancelPaused?'Cancel pause':noaSession==='READY'?'Ready':noaSession==='STABILIZATION'?'Stabilization':noaSession==='EXIT_WAIT'?'NOA exit confirmation':'Standby';if(!blinkDelayEdit.dirty&&document.activeElement!==$('blinkDelay'))$('blinkDelay').value=(Number(s.delayMs)/1000).toFixed(1);const noaInput=$('blinkNoaStabilization'),pauseInput=$('blinkCancelPause');if(!blinkTimingDirty&&!blinkTimingSaving){if(noaInput&&document.activeElement!==noaInput)noaInput.value=String(s.noaStabilizationSeconds??10);if(pauseInput&&document.activeElement!==pauseInput)pauseInput.value=String(s.cancelPauseSeconds??20)}renderBlinkDelayEdit();renderBlinkTimingEdit();renderBlinkTx(s);$('blinkGate').textContent=!s.dasStateValid?'AP UNKNOWN':s.cancelPaused?'PAUSED':noaSession==='READY'?'NOA · READY':noaSession==='STABILIZATION'?'STABILIZATION':noaSession==='EXIT_WAIT'?'NOA · EXIT WAIT':'BLOCKED';$('blinkNoaState').textContent=noaSession==='READY'?'READY':noaSession==='STABILIZATION'?('STABILIZATION · '+fmtMs(s.noaStabilizationRemainingMs)):noaSession==='EXIT_WAIT'?('EXIT WAIT · '+fmtMs(s.noaExitRemainingMs)):'NOA INACTIVE';$('blinkPauseState').textContent=s.cancelPaused?('PAUSED · '+fmtMs(s.cancelPauseRemainingMs)):'READY · '+(s.cancelPauseSeconds??20)+' s configured';$('blinkArmed').textContent=!s.autoArmed?'IDLE':s.autoWaitingEligibility?'WAITING FOR LANE':'DELAY';$('blinkRemain').textContent=!s.autoArmed?'—':Number(s.autoRemainMs)>0?(s.autoRemainMs+' ms delay'):(s.autoRetryInMs+' ms retry');$('blinkBehavior').textContent=s.behaviorType+' · retries '+(s.autoRetryCount||0);const an=Number(s.alcState);$('blinkAlc').textContent=s.alcValid?(an+' · '+(ALC[an]||'UNKNOWN')):'—';const ag=s.autoArmed?s.pendingAlcAllowed:s.alcDirectionAllowed;$('blinkAlcGate').textContent=ag?'ALLOW':s.autoWaitingEligibility?'WAIT · RETRY':'BLOCK';$('blinkAlcGate').className=ag?'good':s.autoWaitingEligibility?'warn':'';$('blinkVisualFresh').textContent=s.visualFresh?('FRESH · '+s.visualAgeMs+' ms'):('STALE · '+s.visualAgeMs+' ms');$('blinkTurn').textContent=TURN[s.activeTurn]??s.activeTurn;$('blinkCk').textContent=!s.seen249?'—':(s.cksumSelfTest?'OK':'MISMATCH');$('blinkRaw').textContent=s.realRaw||'—';$('blink24a').textContent=s.visualDebugRx??0}catch(e){}}
+async function fetchBlink(prefetched=null,epoch=blinkDelayEdit.epoch){try{const s=prefetched||await jget('/api/blinkA/stats');if(epoch!==blinkDelayEdit.epoch||blinkDelayEdit.saving)return;lastBlink=s;const noaSession=blinkerNoaSessionName(s),ap=renderApPresentation(s.dasState,s.dasStateValid);syncChecks(['blinkToggle2'],s.enabled);const sub=ap.state==='AUTOSTEER'?'Waiting for NOA':'NOA only · '+(Number(s.delayMs)/1000).toFixed(1)+' s';$('setBlinkDesc').textContent="Trigger turn signal automatically in NOA";renderHomeBlinkerState(s);$('blinkPanelState').textContent=!s.enabled?'Disabled':s.cancelPaused?'Cancel pause':noaSession==='READY'?'Ready':noaSession==='STABILIZATION'?'Stabilization':noaSession==='EXIT_WAIT'?'NOA exit confirmation':'Standby';if(!blinkDelayEdit.dirty&&document.activeElement!==$('blinkDelay'))$('blinkDelay').value=(Number(s.delayMs)/1000).toFixed(1);const noaInput=$('blinkNoaStabilization'),pauseInput=$('blinkCancelPause');if(!blinkTimingDirty&&!blinkTimingSaving){if(noaInput&&document.activeElement!==noaInput)noaInput.value=String(s.noaStabilizationSeconds??10);if(pauseInput&&document.activeElement!==pauseInput)pauseInput.value=String(s.cancelPauseSeconds??20)}renderBlinkDelayEdit();renderBlinkTimingEdit();renderBlinkTx(s);$('blinkGate').textContent=!s.dasStateValid?'AP UNKNOWN':s.cancelPaused?'PAUSED':noaSession==='READY'?'NOA · READY':noaSession==='STABILIZATION'?'STABILIZATION':noaSession==='EXIT_WAIT'?'NOA · EXIT WAIT':'BLOCKED';$('blinkNoaState').textContent=noaSession==='READY'?'READY':noaSession==='STABILIZATION'?('STABILIZATION · '+fmtMs(s.noaStabilizationRemainingMs)):noaSession==='EXIT_WAIT'?('EXIT WAIT · '+fmtMs(s.noaExitRemainingMs)):'NOA INACTIVE';$('blinkPauseState').textContent=s.cancelPaused?('PAUSED · '+fmtMs(s.cancelPauseRemainingMs)):'READY · '+(s.cancelPauseSeconds??20)+' s configured';$('blinkArmed').textContent=!s.autoArmed?'IDLE':s.autoWaitingEligibility?'WAITING FOR LANE':'DELAY';$('blinkRemain').textContent=!s.autoArmed?'—':Number(s.autoRemainMs)>0?(s.autoRemainMs+' ms delay'):(s.autoRetryInMs+' ms retry');$('blinkBehavior').textContent=s.behaviorType+' · retries '+(s.autoRetryCount||0);const an=Number(s.alcState);$('blinkAlc').textContent=s.alcValid?(an+' · '+(ALC[an]||'UNKNOWN')):'—';const ag=s.autoArmed?s.pendingAlcAllowed:s.alcDirectionAllowed;$('blinkAlcGate').textContent=ag?'ALLOW':s.autoWaitingEligibility?'WAIT · RETRY':'BLOCK';$('blinkAlcGate').className=ag?'good':s.autoWaitingEligibility?'warn':'';$('blinkVisualFresh').textContent=s.visualFresh?('FRESH · '+s.visualAgeMs+' ms'):('STALE · '+s.visualAgeMs+' ms');$('blinkTurn').textContent=TURN[s.activeTurn]??s.activeTurn;$('blinkCk').textContent=!s.seen249?'—':(s.cksumSelfTest?'OK':'MISMATCH');$('blinkRaw').textContent=s.realRaw||'—';$('blink24a').textContent=s.visualDebugRx??0}catch(e){}}
 async function fetchLab(prefetched=null){try{const s=prefetched||await jget('/api/ulc/stats');
   const noConfirmSupported=!!s.stalkConfirmSupported,noConfirmEnabled=noConfirmSupported&&!!s.stalkConfirmEnabled,noConfirmGate=!!s.stalkConfirmGateOpen,noConfirmTiming=Number(s.stalkConfirmTimingMode)===1?1:0;
   if($('labUlcNoConfirmRow'))$('labUlcNoConfirmRow').classList.toggle('hiddenByProfile',!noConfirmSupported);
@@ -1951,8 +2010,8 @@ async function fetchLab(prefetched=null){try{const s=prefetched||await jget('/ap
   const policyGate=!!s.policyGateOpen,ulcOffName=v=>Number(v)===1?'ON':Number(v)===0?'OFF':String(v);
   if($('labUlcOffTx'))$('labUlcOffTx').textContent=(s.ulcOffHighwayTxOk||0)+' / '+(s.ulcOffHighwayTxFail||0);
   const alcOn=Number(s.alcMode)===2;
-  syncChecks(['alcQuickToggle','alcSettingsToggle'],alcOn);
-  $('alcQuickSub').textContent=alcOn?'ON':'OFF · STOCK';
+  syncChecks(['alcSettingsToggle'],alcOn);
+
   $('setAlcDesc').textContent="Off-Highway lane change";
   if($('labUlcBlind'))$('labUlcBlind').value=Number(s.ulcBlindMode)===255?'stock':String(s.ulcBlindMode);
   const blindGateText=policyGate?'OPEN · AP':'BLOCKED',blindGateClass=policyGate?'good':'';
@@ -2133,7 +2192,7 @@ function renderR79Summary(r){
 
 
 let summonRangeSaved=null,summonRangeBusy=false,summonRangeGeneration=0;
-function renderSummonRange(s){
+function renderSummonRange(s){queueMicrotask(syncQuickTiles);
   const supported=s?.supported===true,busy=summonRangeBusy,toggle=$('summonRangeToggle');
   toggle.disabled=busy||!s||(!supported&&!s.enabled);
   if(!busy)toggle.checked=s?.enabled===true;
@@ -2359,7 +2418,7 @@ async function resetNagHumanPeak(){
 async function fetchResearchCapture(prefetched=null){try{const s=prefetched||await jget('/api/researchcapture/stats');const active=!!s.capturing,blocked=s.state==='FULL'||s.state==='ERROR',mode=s.captureMode||'SNAPSHOT',raw=mode!=='SNAPSHOT',autoMode=mode==='RAW_AUTO_ALC',ulcMode=mode==='ULC_CONFIRM',rawDone=raw&&Number(s.completedSegments||0)>0;const fullState=s.state==='FULL'?({ARCHIVE:'ARCHIVE FULL',SEGMENTS:'SEGMENTS FULL',SAMPLES:'CAPACITY FULL'}[s.fullReason]||'FULL'):(s.state||'—');$('researchCapState').textContent=fullState;$('researchCapState').className='labValueV '+(active?'bad':blocked?'bad':'good');$('researchCapSegment').textContent=raw?((s.completedSegments||0)+' / '+(s.maxSegments||8)+(active?' · REC #'+(s.segment||0):'')):((s.segment||0)+' / '+(s.completedSegments||0));const labelText=active?((s.currentSlot||'')+' · '+(s.currentLabel||'—')):((s.lastSlot&&s.lastSlot!=='NONE')?((s.lastSlot||'')+' · '+(s.lastLabel||'—')):'—');$('researchCapLabel').textContent=labelText;$('researchCapRemaining').textContent=active?(Number(s.remainingMs||0)/1000).toFixed(1)+' s':'—';$('researchCapSamples').textContent=(s.samples||0)+' / '+(s.capacity||0);$('researchCapObserved').textContent=(s.knownIds||0)+' IDs';$('researchCapPre').textContent=raw?(autoMode?('AUTO 2 s '+(s.rawPreReady?'READY':'WARMUP')+' · manual C/D 5 s '+(s.rawManualPreReady?'READY':'WARMUP')):('continuous '+(Number(s.rawPreMs||5000)/1000).toFixed(0)+' s PRE · '+(s.rawPreReady?'READY':'WARMUP'))):((s.preSnapshotsReady||0)+' / '+(s.preSnapshotSlots||10));const rawState=active?((s.autoLastEvent&&s.autoLastEvent!=='NONE'?s.autoLastEvent+' · ':'')+'RECORDING'):(autoMode?(s.rawPreReady?'AUTO ARMED':'AUTO WARMUP'):'ARMED');$('researchCapCopied').textContent=raw?(rawState+' · segments '+(s.completedSegments||0)+'/'+(s.maxSegments||8)):('PRE '+(s.lastPreSnapshotsCopied||0)+' · trigger '+(s.lastTriggerRows||0)+' rows · POST '+(s.lastPostSnapshotsCopied||0)+' / '+(s.postSnapshotCount||4));$('researchCapMemory').textContent=s.usingPsram?('capture '+(Number(s.memoryBytes||0)/1048576).toFixed(2)+' MiB · free '+(Number(s.psramFreeBytes||0)/1048576).toFixed(2)+' / '+(Number(s.psramTotalBytes||0)/1048576).toFixed(2)+' MiB'):'NOT ALLOCATED';$('researchCapCounts').textContent=(s.requests||0)+' / '+(s.ignored||0)+' / '+(s.dropped||0);$('researchCapRawRing').textContent=raw?('PRE '+(Number(s.rawRingUsagePct||0)).toFixed(1)+'% · archive '+(Number(s.rawArchiveUsagePct||0)).toFixed(1)+'% · evicted '+(s.rawEvicted||0)):'—';$('researchCapRawCoverage').textContent=raw?(ulcMode?((Number(s.rawPreCoverageMs||0)/1000).toFixed(2)+' s actual · ULC 3 s '+(s.rawPreReady?'READY':'WARMUP')):((Number(s.rawPreCoverageMs||0)/1000).toFixed(2)+' s actual · AUTO '+(s.rawPreReady?'READY':'WARMUP')+' · MANUAL '+(s.rawManualPreReady?'READY':'WARMUP'))):'—';$('researchCapAuto').textContent=autoMode?((s.autoQualifiedTransitions||0)+' / '+(s.autoTriggerCount||0)+' / '+(s.autoMergedEvents||0)+' · reject lane '+(s.autoRejectLane||0)+' · warmup '+(s.autoRejectWarmup||0)+' · busy '+(s.autoRejectBusy||0)):'—';$('researchCapAutoEvents').textContent=autoMode?((s.autoOpenCount||0)+' / '+(s.autoBlockedCount||0)+(Number(s.autoLastTriggerAgeMs)<999999?' · last '+fmtMs(s.autoLastTriggerAgeMs):'')):'—';const autoFrom=Number(s.autoLastFrom),autoTo=Number(s.autoLastTo);$('researchCapAutoLast').textContent=autoMode&&autoFrom!==255&&autoTo!==255?(autoFrom+' '+(s.autoLastFromName||'')+' → '+autoTo+' '+(s.autoLastToName||'')):'—';$('researchLaneWidth').textContent=s.lane239Valid?(Number(s.virtualLaneWidth||0).toFixed(4)+' m'):'—';$('researchLaneView').textContent=s.lane239Valid?((s.laneViewRange||0)+' m'):'—';$('researchLaneC0').textContent=s.lane239Valid?('C0 '+Number(s.virtualLaneC0||0).toFixed(4)):'—';$('researchLaneC1').textContent=s.lane239Valid?('C1 '+Number(s.virtualLaneC1||0).toFixed(5)):'—';$('researchLaneC2').textContent=s.lane239Valid?('C2 '+Number(s.virtualLaneC2||0).toFixed(6)):'—';const modeSel=$('researchCapMode'),preSel=$('researchCapPreWindow'),postSel=$('researchCapPostWindow');const autoOpt=modeSel?.querySelector('option[value="RAW_AUTO_ALC"]'),autoSupported=!!s.rawAutoAlcSupported;if(autoOpt){autoOpt.disabled=!autoSupported;autoOpt.hidden=!autoSupported}const physicalRoles=[1,2,3].map(n=>physicalCanRole(n)).join(' + ');if($('researchCaptureTopology'))$('researchCaptureTopology').textContent=physicalRoles+' research recorder with automatic multi-segment re-arm.';if($('researchCaptureBusNote'))$('researchCaptureBusNote').textContent=ulcMode?'ULC CONFIRM: targeted RX only · '+physicalRoles+' with physical bus labels.':'SNAPSHOT: latest state sets · RAW: actual '+physicalRoles+' RX frames with profile bus-role labels. Recorder never transmits CAN.';if(modeSel&&document.activeElement!==modeSel)modeSel.value=mode;if(preSel&&document.activeElement!==preSel)preSel.value=String(s.preWindowMs||2000);if(postSel&&document.activeElement!==postSel)postSel.value=String(s.postWindowMs||5000);if(modeSel)modeSel.disabled=active;if(preSel)preSel.disabled=active||blocked||raw;if(postSel)postSel.disabled=active||blocked||raw;$('researchCapPlan').textContent=s.snapshotPlan||(ulcMode?'ULC CONFIRM · 6 targeted IDs · PRE 3 s + POST 7 s':autoMode?'AUTO A/B: LEFT OPEN 6/8 ↔ BLOCKED other state · 300 ms persistence · PRE 2 s · POST 2 s · manual C/D PRE 5 s · POST 2 s':raw?'RAW RX · PRE 5 s · POST 2 s · auto re-arm':('PRE '+((Number(s.preWindowMs||2000)/1000).toFixed(0))+' s · trigger · POST '+((Number(s.postWindowMs||5000)/1000).toFixed(0))+' s'));['A','B','C','D'].forEach(x=>{const el=$('researchLabel'+x);if(el&&!researchLabelDirty[x]&&!researchLabelSaving.has(x)&&document.activeElement!==el&&s.labels?.[x]!=null)el.value=s.labels[x]});const autoReserved=autoMode;$('researchCapA').disabled=autoReserved||active||blocked;$('researchCapB').disabled=autoReserved||active||blocked;$('researchCapC').disabled=active||blocked;$('researchCapD').disabled=active||blocked;$('researchCapDownload').disabled=active||!(s.samples>0)||(raw&&!rawDone);
 }catch(e){}}
 async function fetchSum(prefetched=null){try{const s=lastSum=prefetched||await jget('/api/summon/stats');
-  syncChecks(['tlsscToggle','tlsscToggle2'],s.tlssc);syncChecks(['tlsscHighwayToggle'],s.tlsscHighwayGateEnabled);syncChecks(['tlsscNoaBlockToggle'],s.tlsscBlockInNoa);
+  syncChecks(['tlsscToggle2'],s.tlssc);syncChecks(['tlsscHighwayToggle'],s.tlsscHighwayGateEnabled);syncChecks(['tlsscNoaBlockToggle'],s.tlsscBlockInNoa);
   const session=!!s.summon;$('setSumDesc').textContent="View the current Summon session and status.";
   $('tlsscPanelState').textContent=(s.tlssc?'Enabled':'Disabled')+' · AP active · highway '+(s.tlsscHighwayGateEnabled?'ON':'OFF')+' · NOA block '+(s.tlsscBlockInNoa?'ON':'OFF');
   $('sumSession').textContent=session?'ACTIVE':'IDLE';
@@ -2439,7 +2498,7 @@ let s3DeviceSig='',selectedDeviceId=null,actionGesture=null,pairStage='intro',pa
 function currentDevice(){return(lastS3?.devices||[]).find(d=>String(d.id)===String(selectedDeviceId))||null}
 function buildDeviceCards(devs){const list=$('deviceList');list.innerHTML=devs.map(d=>`<section class="device simple" data-id="${d.id}"><div class="devsummary"><div><div class="devname" data-f="name"></div><div class="devmeta" data-f="address"></div></div><div class="devStatusWrap"><div class="status off" data-f="status">OFFLINE</div><div class="devSignal"><span class="rssiBars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="devSignalValue" data-f="rssi">—</span></div></div></div><div class="actionSummary"><div class="actionSummaryRow"><span>SINGLE</span><span data-f="single"></span></div><div class="actionSummaryRow"><span>DOUBLE</span><span data-f="double"></span></div><div class="actionSummaryRow"><span>LONG</span><span data-f="long"></span></div></div><div class="devfoot"><span class="devSecure" data-f="secure">Secure · Auto connect</span><span class="devEvents" data-f="events">0 events</span></div></section>`).join('');list.querySelectorAll('.device.simple').forEach(c=>c.onclick=()=>openDevice(c.dataset.id))}
 function updateDeviceCard(card,d,btOn){const [label,cls]=friendlyDeviceState(d,btOn),rssi=Number(d.rssi),bars=!d.connected?0:rssi>-55?4:rssi>-65?3:2;card.querySelector('[data-f="name"]').textContent=d.name||`S3XY Button ${d.id}`;card.querySelector('[data-f="address"]').textContent=d.address||'—';const st=card.querySelector('[data-f="status"]');st.textContent=String(d.state||label).toUpperCase();st.className='status '+(cls==='good'?'':cls);card.querySelectorAll('.rssiBars i').forEach((bar,index)=>bar.classList.toggle('lit',index<bars));card.querySelector('[data-f="rssi"]').textContent=d.connected&&Number.isFinite(rssi)?rssi+' dBm':'—';card.querySelector('[data-f="single"]').textContent=actionLabel(d.singleAction);card.querySelector('[data-f="double"]').textContent=actionLabel(d.doubleAction);card.querySelector('[data-f="long"]').textContent=actionLabel(d.longAction);card.querySelector('[data-f="secure"]').textContent=(d.secure?'Secure':'Not secure')+' · '+(d.autoConnect?'Auto connect':'Manual connect');card.querySelector('[data-f="events"]').textContent=(d.notifyCount||0)+' events'}
-function renderDevices(s){const devs=s.devices||[],btOn=!!s.bluetoothEnabled,connected=Number(s.connectedCount)||0,cap=s.maxDevices||3,diagOn=!!s.diagnosticsEnabled;const diagRow=$('deviceDiagnosticsRow'),diagBleLabel=$('diagBleLabel'),diagBleCard=$('diagBleCard'),diagDisplay=diagOn?'':'none';if(diagRow)diagRow.style.display=diagDisplay;if(diagBleLabel)diagBleLabel.style.display=diagDisplay;if(diagBleCard)diagBleCard.style.display=diagDisplay;$('pairedCount').textContent=devs.length;$('registryCap').textContent=devs.length+' / '+cap;$('addDevice').disabled=!btOn||devs.length>=cap;$('homeS3xy').textContent=btOn?(connected+' / '+devs.length):'BT OFF';$('homeS3xy').className='v '+(btOn&&connected===devs.length&&devs.length?'good':(!btOn?'':'warn'));const line=$('deviceOverviewLine');if(!btOn){line.textContent='Bluetooth is off';line.className='overviewLine';$('deviceOverviewHint').textContent='Enable Bluetooth in Settings → Wireless to use S3XY Buttons.'}else if(!devs.length){line.textContent='Ready to add an S3XY Button';line.className='overviewLine';$('deviceOverviewHint').textContent='No buttons are currently paired.'}else if(connected===devs.length){line.textContent='All devices connected';line.className='overviewLine good';$('deviceOverviewHint').textContent=s.autoEnabled?'Automatic reconnection is enabled.':'Global Auto Connect is off.'}else if(connected>0){line.textContent=`${connected} of ${devs.length} connected`;line.className='overviewLine warn';$('deviceOverviewHint').textContent='One or more buttons need attention.'}else{line.textContent='No devices connected';line.className='overviewLine warn';$('deviceOverviewHint').textContent=s.autoEnabled?'P4-CAN will keep trying eligible buttons.':'Global Auto Connect is off.'}
+function renderDevices(s){const devs=s.devices||[],btOn=!!s.bluetoothEnabled,connected=Number(s.connectedCount)||0,cap=s.maxDevices||3,diagOn=!!s.diagnosticsEnabled;const diagRow=$('deviceDiagnosticsRow'),diagBleLabel=$('diagBleLabel'),diagBleCard=$('diagBleCard'),diagDisplay=diagOn?'':'none';if(diagRow)diagRow.style.display=diagDisplay;if(diagBleLabel)diagBleLabel.style.display=diagDisplay;if(diagBleCard)diagBleCard.style.display=diagDisplay;$('pairedCount').textContent=devs.length;$('registryCap').textContent=devs.length+' / '+cap;$('addDevice').disabled=!btOn||devs.length>=cap;const line=$('deviceOverviewLine');if(!btOn){line.textContent='Bluetooth is off';line.className='overviewLine';$('deviceOverviewHint').textContent='Enable Bluetooth in Settings → Wireless to use S3XY Buttons.'}else if(!devs.length){line.textContent='Ready to add an S3XY Button';line.className='overviewLine';$('deviceOverviewHint').textContent='No buttons are currently paired.'}else if(connected===devs.length){line.textContent='All devices connected';line.className='overviewLine good';$('deviceOverviewHint').textContent=s.autoEnabled?'Automatic reconnection is enabled.':'Global Auto Connect is off.'}else if(connected>0){line.textContent=`${connected} of ${devs.length} connected`;line.className='overviewLine warn';$('deviceOverviewHint').textContent='One or more buttons need attention.'}else{line.textContent='No devices connected';line.className='overviewLine warn';$('deviceOverviewHint').textContent=s.autoEnabled?'P4-CAN will keep trying eligible buttons.':'Global Auto Connect is off.'}
  $('s3MasterToggle').checked=btOn;$('s3MasterState').textContent=btOn?(s.bleInitialized?'ON':'ON · IDLE'):'OFF';$('s3MasterState').className='wirelessStatus '+(btOn?'good':'');$('s3AutoToggle').checked=!!s.autoEnabled;$('s3AutoToggle').disabled=!btOn;$('wirelessDeviceCount').textContent=devs.length+' / '+cap;$('wirelessDesc').textContent=(btOn?'Bluetooth ON':'Bluetooth OFF')+' · Auto Connect '+(s.autoEnabled?'ON':'OFF');if($('s3BtDiag')){$('s3BtDiag').textContent=btOn?'ON':'OFF';$('s3BtDiag').className=btOn?'good':''}if($('s3BtInit')){$('s3BtInit').textContent=s.bleInitialized?'YES':'NO';$('s3BtInit').className=s.bleInitialized?'good':''}if($('s3BtStack'))$('s3BtStack').textContent=s.bleStack||'—';if($('s3ArduinoCore'))$('s3ArduinoCore').textContent=s.arduinoCore||'—';if($('s3BtBonds'))$('s3BtBonds').textContent=(s.bootLocalBondCount??'—')+' / '+(s.localBondCount??0);if($('s3BondRepairArmed')){$('s3BondRepairArmed').textContent=s.bondRepairArmed?'YES':'NO';$('s3BondRepairArmed').className=s.bondRepairArmed?'warn':''}if($('s3BondRepairCounts'))$('s3BondRepairCounts').textContent=(s.bondRepairAttempts??0)+' / '+(s.bondRepairReady??0);if($('s3BondPersistMissing')){$('s3BondPersistMissing').textContent=s.bondPersistStillMissing??0;$('s3BondPersistMissing').className=(s.bondPersistStillMissing??0)>0?'bad':''}if($('s3IdentityProbe'))$('s3IdentityProbe').textContent=(s.identityProbeAttempts??0)+' / '+(s.identityProbeMatches??0);if($('s3IdentityRebind'))$('s3IdentityRebind').textContent=(s.identityRebinds??0)+' / '+(s.identityProbeMismatches??0);if($('s3AutoExact'))$('s3AutoExact').textContent=(s.autoExactHits??0)+' / '+(s.autoExactMisses??0);if($('s3AutoLinkFail'))$('s3AutoLinkFail').textContent=s.autoLinkFailures??0;if($('s3AutoTrace'))$('s3AutoTrace').textContent=s.autoTrace||'—';
  const list=$('deviceList');if(!devs.length){const sig='EMPTY:'+btOn;if(s3DeviceSig!==sig){list.innerHTML='<div class="empty">'+(btOn?'No paired S3XY buttons.<br>Tap + Add Button to get started.':'Bluetooth is off.<br>Saved button settings remain preserved.')+'</div>';s3DeviceSig=sig}return}const sig=s3Sig(devs);if(sig!==s3DeviceSig){buildDeviceCards(devs);s3DeviceSig=sig}devs.forEach(d=>{const card=list.querySelector(`.device[data-id="${d.id}"]`);if(card)updateDeviceCard(card,d,btOn)})}
 function openDevice(id){selectedDeviceId=String(id);renderSelectedDevice();openPanel('panelDevice')}
@@ -2467,13 +2526,13 @@ async function toggleNag(v,k='enabled'){return updateNagValue(k,v?'1':'0')}
 async function toggleNagPauseZero(v){return toggleNag(v,'pauseAtZeroSpeed')}
 async function updateNagMethod(){const method=Number($('nagMethod')?.value);if(method!==0&&method!==1)return;await updateNagValue('method',method)}
 async function updateTsl9Sequence(){const sequence=Number($('tsl9Sequence')?.value);if(sequence!==0&&sequence!==1)return;await updateNagValue('tsl9Sequence',sequence)}
-$('nagIgnoreApStateToggle').onchange=e=>toggleNag(e.target.checked,'ignoreApState');$('nagToggle').onchange=e=>toggleNag(e.target.checked);$('nagToggle2').onchange=e=>toggleNag(e.target.checked);$('nagPauseZeroToggle').onchange=e=>toggleNagPauseZero(e.target.checked);
+$('nagIgnoreApStateToggle').onchange=e=>toggleNag(e.target.checked,'ignoreApState');$('nagToggle2').onchange=e=>toggleNag(e.target.checked);$('nagPauseZeroToggle').onchange=e=>toggleNagPauseZero(e.target.checked);
 $('nagPauseLaneChangeToggle').onchange=e=>toggleNag(e.target.checked,'pauseDuringLaneChange');
 if($('nagMethod'))$('nagMethod').onchange=updateNagMethod;if($('tsl9Sequence'))$('tsl9Sequence').onchange=updateTsl9Sequence;if($('tsl9Window'))$('tsl9Window').onchange=e=>toggleNag(e.target.checked,'tsl9Window');
 if($('tsl9InputMode'))$('tsl9InputMode').onchange=e=>updateNagValue('tsl9InputMode',e.target.value);if($('torqueRightScrollToggle'))$('torqueRightScrollToggle').onchange=e=>updateNagValue('torqueRightScrollEnabled',e.target.checked?1:0);if($('torqueRightScrollInterval'))$('torqueRightScrollInterval').onchange=e=>{const v=Number(e.target.value);if(Number.isInteger(v)&&v>=1&&v<=600)updateNagValue('torqueRightScrollIntervalSeconds',v);else renderNagCfg()};if($('torqueRightScrollPattern'))$('torqueRightScrollPattern').onchange=e=>updateNagValue('torqueRightScrollPattern',e.target.value);if($('tsl9RightPeriodicToggle'))$('tsl9RightPeriodicToggle').onchange=e=>updateNagValue('tsl9RightPeriodicEnabled',e.target.checked?1:0);if($('tsl9RightPeriodicInterval'))$('tsl9RightPeriodicInterval').onchange=e=>{const v=Number(e.target.value);if(Number.isInteger(v)&&v>=1&&v<=600)updateNagValue('tsl9RightPeriodicIntervalSeconds',v);else renderNagCfg()};
 if($('tsl9LegacyRoute'))$('tsl9LegacyRoute').onchange=e=>updateNagValue('tsl9LegacyRoute',e.target.value);
-async function toggleBlink(v){const previous=!!lastBlink?.enabled;try{await post(v?'/api/blinkA/enable':'/api/blinkA/disable');await fetchBlink()}catch(e){syncChecks(['blinkToggle','blinkToggle2'],previous);await fetchBlink()}}$('blinkToggle').onchange=e=>toggleBlink(e.target.checked);$('blinkToggle2').onchange=e=>toggleBlink(e.target.checked);
-async function toggleTlssc(v){const previous=!!lastSum?.tlssc;try{await post(v?'/api/summon/tlssc-enable':'/api/summon/tlssc-disable');await fetchSum()}catch(e){syncChecks(['tlsscToggle','tlsscToggle2'],previous);await fetchSum()}}$('tlsscToggle').onchange=e=>toggleTlssc(e.target.checked);$('tlsscToggle2').onchange=e=>toggleTlssc(e.target.checked);
+async function toggleBlink(v){const previous=!!lastBlink?.enabled;try{await post(v?'/api/blinkA/enable':'/api/blinkA/disable');await fetchBlink()}catch(e){syncChecks(['blinkToggle2'],previous);await fetchBlink()}}$('blinkToggle2').onchange=e=>toggleBlink(e.target.checked);
+async function toggleTlssc(v){const previous=!!lastSum?.tlssc;try{await post(v?'/api/summon/tlssc-enable':'/api/summon/tlssc-disable');await fetchSum()}catch(e){syncChecks(['tlsscToggle2'],previous);await fetchSum()}}$('tlsscToggle2').onchange=e=>toggleTlssc(e.target.checked);
 async function toggleTlsscHighway(v){try{await post('/api/summon/tlssc-highway-gate?enabled='+(v?'1':'0'));fetchSum()}catch(e){;fetchSum()}}$('tlsscHighwayToggle').onchange=e=>toggleTlsscHighway(e.target.checked);
 async function toggleTlsscNoaBlock(v){try{await post('/api/summon/tlssc-noa-block?enabled='+(v?'1':'0'));fetchSum()}catch(e){;fetchSum()}}$('tlsscNoaBlockToggle').onchange=e=>toggleTlsscNoaBlock(e.target.checked);
 $('modeA').onclick=()=>setMode(0);$('modeB').onclick=()=>setMode(1);$('modeC').onclick=()=>setMode(3);$('modeH').onclick=()=>setMode(7);async function setMode(m){try{const r=await dashboardFetch('/api/nag/mode?m='+m,{method:'POST'});const v=await r.json();if(!r.ok)throw new Error(v?.error||'Mode update failed');nagCfg=v;ok();renderNagCfg();}catch(e){}}
@@ -2484,7 +2543,7 @@ $('blinkDelay').oninput=()=>{blinkDelayEdit.dirty=true;blinkDelayEdit.epoch++;re
 $('blinkApply').onclick=async()=>{if(blinkDelayEdit.saving)return;const raw=$('blinkDelay').value.trim(),sec=Number(raw);if(raw===''||!Number.isFinite(sec)||sec<0||sec>30){;return;}const v=Math.round(sec*1000);blinkDelayEdit.dirty=true;blinkDelayEdit.saving=true;blinkDelayEdit.epoch++;renderBlinkDelayEdit();try{const response=await post('/api/blinkA/delay?ms='+v),s=await response.json();if(typeof s?.delayMs!=='number'||!Number.isFinite(s.delayMs)||s.delayMs<0||s.delayMs>30000)throw Error('Invalid delay response');blinkDelayEdit.dirty=false;blinkDelayEdit.saving=false;blinkDelayEdit.epoch++;await fetchBlink(s,blinkDelayEdit.epoch);;}catch(e){;}finally{blinkDelayEdit.epoch++;blinkDelayEdit.saving=false;renderBlinkDelayEdit();}};
 for(const id of ['blinkNoaStabilization','blinkCancelPause'])if($(id))$(id).oninput=()=>{blinkTimingDirty=true;renderBlinkTimingEdit()};
 if($('blinkTimingApply'))$('blinkTimingApply').onclick=async()=>{if(blinkTimingSaving)return;const noa=Number($('blinkNoaStabilization')?.value),pause=Number($('blinkCancelPause')?.value);if(!Number.isInteger(noa)||noa<1||noa>20){;return}if(!Number.isInteger(pause)||pause<10||pause>100){;return}blinkTimingSaving=true;renderBlinkTimingEdit();try{const response=await post('/api/blinkA/timing?noaStabilizationSeconds='+noa+'&cancelPauseSeconds='+pause),s=await response.json();if(!response.ok)throw new Error(s?.error||'update blocked');blinkTimingDirty=false;blinkTimingSaving=false;await fetchBlink(s,blinkDelayEdit.epoch);}catch(e){}finally{blinkTimingSaving=false;renderBlinkTimingEdit()}};
-$('alcQuickToggle').onchange=e=>toggleOffHighwayAlc(e.target.checked);$('alcSettingsToggle').onchange=e=>toggleOffHighwayAlc(e.target.checked);if($('labUlcNoConfirmToggle'))$('labUlcNoConfirmToggle').onchange=e=>toggleUlcNoConfirm(e.target.checked);if($('labUlcNoConfirmPreApToggle'))$('labUlcNoConfirmPreApToggle').onchange=e=>updateUlcNoConfirmTiming(e.target.checked);if($('labAutoLaneChangeToggle'))$('labAutoLaneChangeToggle').onchange=e=>toggleAutoLaneChange293(e.target.checked);if($('labAutoLaneChangeBus'))$('labAutoLaneChangeBus').onchange=updateAutoLaneChange293Bus;if($('labUlcOffHighway'))$('labUlcOffHighway').onchange=updateUlcOffHighway;$('labUlcBlind').onchange=updateUlcBlind;for(const id of ['humanV1PeakMinNm','humanV1PeakMaxNm','humanV1WaitMin','humanV1WaitMax','humanV1RefMin','humanV1RefMax','humanV4CarrierMinNm','humanV4CarrierMaxNm','humanV4RescueDelay'])if($(id))$(id).oninput=markHumanPeakDirty;if($('humanV4VisualRescue'))$('humanV4VisualRescue').onchange=()=>{markHumanPeakDirty();renderHumanPeakEdit()};if($('humanStopBehavior'))$('humanStopBehavior').onchange=updateModeHStopBehavior;$('humanPeakApply').onclick=applyNagHumanPeak;$('humanPeakReset').onclick=resetNagHumanPeak;
+$('alcSettingsToggle').onchange=e=>toggleOffHighwayAlc(e.target.checked);if($('labUlcNoConfirmToggle'))$('labUlcNoConfirmToggle').onchange=e=>toggleUlcNoConfirm(e.target.checked);if($('labUlcNoConfirmPreApToggle'))$('labUlcNoConfirmPreApToggle').onchange=e=>updateUlcNoConfirmTiming(e.target.checked);if($('labAutoLaneChangeToggle'))$('labAutoLaneChangeToggle').onchange=e=>toggleAutoLaneChange293(e.target.checked);if($('labAutoLaneChangeBus'))$('labAutoLaneChangeBus').onchange=updateAutoLaneChange293Bus;if($('labUlcOffHighway'))$('labUlcOffHighway').onchange=updateUlcOffHighway;$('labUlcBlind').onchange=updateUlcBlind;for(const id of ['humanV1PeakMinNm','humanV1PeakMaxNm','humanV1WaitMin','humanV1WaitMax','humanV1RefMin','humanV1RefMax','humanV4CarrierMinNm','humanV4CarrierMaxNm','humanV4RescueDelay'])if($(id))$(id).oninput=markHumanPeakDirty;if($('humanV4VisualRescue'))$('humanV4VisualRescue').onchange=()=>{markHumanPeakDirty();renderHumanPeakEdit()};if($('humanStopBehavior'))$('humanStopBehavior').onchange=updateModeHStopBehavior;$('humanPeakApply').onclick=applyNagHumanPeak;$('humanPeakReset').onclick=resetNagHumanPeak;
 if($('blinkTxMode'))$('blinkTxMode').onchange=updateBlinkerTx;
 for(const id of ['humanV4Ho1Nm','humanV4Ho2Nm'])if($(id))$(id).oninput=markHumanPeakDirty;
 if($('humanV4HoPolicy'))$('humanV4HoPolicy').onchange=markHumanPeakDirty;
@@ -2529,6 +2588,12 @@ function renderHomeFast(s){
 
   const ap=renderApPresentation(b.displayState??b.dasState,b.displayStateValid??b.dasStateValid);
   renderHomeBlinkerState(b);
+  if(Number.isFinite(b.demoSpeed)){
+    const scene={AUTOSTEER:'Expressway',NOA:'Highway',FSD:'City streets',STANDBY:'Parked'};
+    $('apModeSub').textContent=scene[ap.state]+'  ·  '+b.demoSpeed+' km/h  ·  '+(b.demoSpeed?'D':'P');
+    if(b.demoTurn)$('blinkerState').textContent=b.demoTurn==='left'?'← Left':'Right →';
+    if(Number(nagCfg?.method)===1)signal.textContent=b.demoSpeed?'Hands on':'Idle';
+  }
 
   const bState=sum.canStateName||['STOPPED','RUNNING','BUS OFF','RECOVERING'][sum.canState]||String(sum.canState??'—');
 
@@ -2537,15 +2602,13 @@ function renderHomeFast(s){
   for(let n=1;n<=3;n++)renderTraffic('can'+n+'Traffic','can'+n+'Age','homeCan'+n+'Name','can'+n+'Badge',t['can'+n+'TrafficSeen'],t['can'+n+'TrafficOnline'],t['can'+n+'TrafficAgeMs']);
 
   renderR79Summary(r);
+  if(Number.isFinite(b.demoSpeed)){
+    $('homeR79Reason').textContent=b.demoSpeed?$('apMode').textContent+' · Simulated':'Parked';
+    if(!b.demoSpeed)$('homeR79State').textContent='Standby';
+  }
 }
 function renderHomeSlow(s){
   const temp=s?.chipTemperatureC;showHeaderTemperature(temp);
-  const b=s?.blink||{},sum=s?.summon||{},sx=s?.s3xy||{},r=s?.r79||{},lab=s?.lab3f8||{};
-  // HOME-only slow/config telemetry. Hidden Settings/panel controls are refreshed on entry.
-  syncChecks(['blinkToggle'],b.enabled);$('blinkSub').textContent=document.body.dataset.ap==='AUTOSTEER'?'Waiting for NOA':'NOA only';
-  syncChecks(['tlsscToggle'],sum.tlssc);
-  const btOn=!!sx.bluetoothEnabled,paired=Number(sx.pairedCount)||0,connected=Number(sx.connectedCount)||0;$('homeS3xy').textContent=btOn?(connected+' / '+paired):'BT OFF';$('homeS3xy').className='v '+(btOn&&connected===paired&&paired?'good':(!btOn?'':'warn'));
-  const alcOn=Number(lab.alcMode)===2;syncChecks(['alcQuickToggle'],alcOn);$('alcQuickSub').textContent=alcOn?'ON':'OFF · STOCK';
 }
 function renderSettingsLite(s){
   const sys=s?.system||{},b=s?.blink||{},sum=s?.summon||{},sx=s?.s3xy||{},lab=s?.lab3f8||{};
@@ -2597,7 +2660,7 @@ function preheatServiceStalled(s){
   const age=Number(s.evalAgeMs);
   return Number.isFinite(age)&&age>PREHEAT_EVAL_STALE_MS;
 }
-function renderPreheat(s){
+function renderPreheat(s){queueMicrotask(syncQuickTiles);
   if(!s)return;
   preheatSaved=s;
   const supported=s.supported===true,enabled=s.enabled===true,warm=s.batteryWarm===true,active=s.active===true,txOk=Number(s.txOk)||0,txFail=Number(s.txFail)||0,reached=s.targetReached===true,t=$('preheatToggle');
@@ -2868,18 +2931,149 @@ async function updatePreheatTarget(){
   if(preheatSaving||!preheatSaved||preheatSaved.supported!==true){if(preheatSaved)renderPreheat(preheatSaved);return}
   const value=Number(inp.value);
   if(!Number.isFinite(value)||value<20||value>50){await fetchPreheat();return}
-  preheatSaving=true;
+  ++preheatRead;preheatSaving=true;
   try{renderPreheat(await featurePostJson('/api/preheat/set?targetC='+encodeURIComponent(value.toFixed(1))))}
   catch(e){await fetchPreheat()}
   finally{preheatSaving=false;renderPreheat(preheatSaved)}
 }
-async function fetchPreheat(){try{renderPreheat(await jget('/api/preheat/stats'))}catch(e){if(!preheatSaved){$('preheatToggle').disabled=true;$('preheatDesc').textContent='Preheat before charging';$('preheatStatus').textContent='Retrying…'}}}
-async function updatePreheat(){
+let preheatRead=0;
+async function fetchPreheat(){const read=++preheatRead;try{const stats=await jget('/api/preheat/stats');if(read===preheatRead)renderPreheat(stats)}catch(e){if(!preheatSaved){$('preheatToggle').disabled=true;$('preheatDesc').textContent='Preheat before charging';$('preheatStatus').textContent='Retrying…'}}}
+
+// Share the settings controls and their firmware availability rules.
+// The firmware stores 0 when off, so remember the last active mode locally.
+let lastBrakeMode='1';
+try{if(localStorage.getItem('p4canLastBrakeMode')==='2')lastBrakeMode='2'}catch{}
+function setQuickBrake(mode){
+  const source=$('lightingBrake');
+  if(source.disabled||source.value===mode)return;
+  source.value=mode;
+  source.dispatchEvent(new Event('change',{bubbles:true}));
+}
+function syncQuickTiles(){
+  for(const tile of document.querySelectorAll('#homeQuickStrip [data-source]')){
+    const source=$(tile.dataset.source),input=tile.querySelector('input'),edit=tile.querySelector('button');
+    const sub=tile.querySelector('.qs');
+    if(source.id==='lightingBrake'){
+      const active=source.value==='1'||source.value==='2';
+      input.disabled=source.disabled;
+      input.checked=active;
+      edit.hidden=!active;edit.disabled=source.disabled||!active;
+      sub.textContent=(source.selectedOptions[0]?.textContent||'—')+(active?' ⇄':'');
+      if(active&&!source.disabled&&lastBrakeMode!==source.value){
+        lastBrakeMode=source.value;
+        try{localStorage.setItem('p4canLastBrakeMode',lastBrakeMode)}catch{}
+      }
+      continue;
+    }
+    if(input){input.disabled=source.disabled;input.checked=source.checked}
+    if(edit){
+      edit.disabled=$(edit.dataset.choice).disabled;
+      const seconds=$(edit.dataset.choice).value;
+      sub.textContent=(seconds==='0'?'Manual':seconds+' s')+'  ›';
+    }else if(source.id==='preheatToggle'){
+      const s=preheatSaved;
+      sub.textContent=s?((s.packSeen&&Number.isFinite(s.packTempAvgC)?s.packTempAvgC.toFixed(1):'—')+' / '+s.targetC+' °C'):'—';
+    }
+  }
+}
+function openQuickCard(id,title){
+  const source=$(id),card=$('quickCard'),heat=id==='preheatTargetC';
+  if(source.disabled||card.open)return;
+  let value=source.value;
+  $('quickTitle').textContent=title;
+  $('quickConfirm').textContent=heat?'Start':'Save';
+  const choices=$('quickChoices');
+  choices.replaceChildren();
+  for(const opt of source.options){
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=id==='lightingHighSec'&&opt.value==='0'?'Manual':opt.textContent;
+    button.setAttribute('aria-pressed',String(opt.value===value));
+    button.onclick=()=>{
+      value=opt.value;
+      for(const other of choices.children)other.setAttribute('aria-pressed',String(other===button));
+    };
+    choices.append(button);
+  }
+  $('quickConfirm').onclick=()=>{
+    card.close();
+    if(source.disabled)return;
+    if(heat){
+      if(!$('preheatToggle').checked&&!$('preheatToggle').disabled)updatePreheat(value);
+    }else if(source.value!==value){
+      source.value=value;
+      source.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+  };
+  card.showModal();
+  choices.querySelector('[aria-pressed=true]')?.focus();
+}
+// Service entry is a one-shot request. Check availability only when opened.
+$('homeServiceEnter').onclick=async()=>{
+  const card=$('quickCard'),confirm=$('quickConfirm'),cancel=$('quickCancel');
+  if(card.open||serviceSettingsBusy)return;
+  const note=document.createElement('div');
+  note.style.cssText='grid-column:1/-1;line-height:1.55;font-size:14px;text-align:center';
+  note.setAttribute('role','status');
+  note.textContent='Checking availability…';
+  $('quickTitle').textContent='Enter Service Mode';
+  $('quickChoices').replaceChildren(note);
+  confirm.disabled=true;
+  confirm.textContent='Send request';
+  confirm.onclick=async()=>{
+    if(confirm.disabled||$('serviceEnter').disabled||serviceSettingsBusy)return;
+    confirm.disabled=true;
+    note.textContent='Sending…';
+    await changeServiceSettings(true);
+    if(!card.open||!note.isConnected)return;
+    note.textContent=$('serviceSettingsStatus').textContent;
+    confirm.hidden=true;
+    cancel.textContent='Close';
+    cancel.focus();
+  };
+  const cancelText=cancel.textContent;
+  card.addEventListener('close',()=>{
+    confirm.disabled=false;
+    confirm.hidden=false;
+    cancel.textContent=cancelText;
+  },{once:true});
+  card.showModal();
+  cancel.focus();
+  await fetchServiceSettings();
+  if(!card.open||!note.isConnected)return;
+  confirm.disabled=$('serviceEnter').disabled;
+  note.textContent=confirm.disabled?'Unavailable. Check the device connection.':'Send one request, then confirm on the vehicle screen. For maintenance only.';
+};
+$('quickCancel').onclick=()=>$('quickCard').close();
+$('quickCard').onclick=e=>{if(e.target===e.currentTarget){
+  const r=e.target.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();
+}};
+for(const tile of document.querySelectorAll('#homeQuickStrip [data-source]')){
+  const source=$(tile.dataset.source),input=tile.querySelector('input'),edit=tile.querySelector('button');
+  if(source.id==='lightingBrake'){
+    input.onchange=()=>setQuickBrake(input.checked?lastBrakeMode:'0');
+    edit.onclick=()=>{
+      if(source.value==='1'||source.value==='2')setQuickBrake(source.value==='1'?'2':'1');
+    };
+    continue;
+  }
+  if(edit)edit.onclick=()=>openQuickCard(edit.dataset.choice,edit.getAttribute('aria-label'));
+  if(input)input.onchange=()=>{
+    const next=input.checked;
+    input.checked=source.checked;
+    if(source.disabled)return;
+    if(source.id==='preheatToggle'&&next){openQuickCard('preheatTargetC','Target temperature');return}
+    source.checked=next;
+    source.dispatchEvent(new Event('change',{bubbles:true}));
+  };
+}
+async function updatePreheat(target){
   if(preheatSaving||!preheatSaved||preheatSaved.supported!==true){if(preheatSaved)renderPreheat(preheatSaved);return}
-  const enabled=$('preheatToggle').checked;
-  preheatSaving=true;
-  renderPreheat({...preheatSaved,enabled});
-  try{renderPreheat(await featurePostJson('/api/preheat/set?enabled='+(enabled?1:0)))}
+  const starting=typeof target==='string',enabled=starting||$('preheatToggle').checked;
+  ++preheatRead;preheatSaving=true;
+  $('preheatToggle').checked=enabled;renderPreheat(preheatSaved);
+  try{renderPreheat(await featurePostJson('/api/preheat/set?enabled='+(enabled?1:0)+(starting?'&targetC='+encodeURIComponent(target):'')))}
   catch(e){await fetchPreheat()}
   finally{preheatSaving=false;renderPreheat(preheatSaved)}
 }
@@ -2930,7 +3124,14 @@ function pollTick(force=false){
   else if(p==='panelApDriveProfile')pollDue('features',1500,()=>window.__refreshFeatures?.(),now,force);
   return;
  }
- if(currentPage==='home')pollDue('homeSnap',dashboardPollMs,()=>fetchHomeSnapshot(force),now,force);
+ if(currentPage==='home'){
+  pollDue('homeSnap',dashboardPollMs,()=>fetchHomeSnapshot(force),now,force);
+  if(!preheatSaving)pollDue('preheat',3000,fetchPreheat,now,force);
+  if(!smartShiftBusy)pollDue('smartShift',10000,fetchSmartShift,now,force);
+  if(!summonRangeBusy)pollDue('summonRange',10000,fetchSummonRange,now,force);
+  if(!lightingBusy)pollDue('lighting',10000,fetchLighting,now,force);
+  if(!doorHazardBusy)pollDue('doorHazard',10000,fetchDoorHazard,now,force);
+ }
  else if(currentPage==='devices')pollDue('s3',900,fetchS3,now,force);
 
  else if(currentPage==='settings'){
@@ -3041,12 +3242,11 @@ setInterval(()=>{if(universalBootReady){pollTick(false);renderHeartbeatSnapshot(
     profileStatus=s;window.__p4ProfileId=Number(s.profile);window.__p4TopologyId=Number(s.topology);window.__p4PedalMapSupported=!!s.pedalMapSupported;window.__p4AdvancedEapSupported=!!s.advancedEapSupported;window.__p4TurnSignalSupported=Number(s.turn)!==0;window.__p4ApLaneChangeSupported=Number(s.turn)===1;window.__p4PreheatSupported=!!s.preheatSupported;window.__p4NagSupported=!!s.nagSupported;window.__p4NagTorqueSupported=!!s.nagTorqueSupported;window.__p4NagTsl9Supported=!!s.nagTsl9Supported;window.__p4CanBName=s.canB||'';renderR79Hw3(r79Hw3Saved);const p=PROFILES[Number(s.profile)],t=TOPOLOGIES[Number(s.topology)];if(!p||!t)return;
     q('activeProfileModel').textContent=p.name;q('activeProfileBadge').textContent=p.badge;renderPhysicalCanLabels(s.profile);
     const nagSupported=!!s.nagSupported,advSupported=!!s.advancedEapSupported;
-    q('nagQuickTile')?.classList.toggle('hiddenByProfile',!nagSupported);q('homeNagMetric')?.classList.toggle('hiddenByProfile',!nagSupported);q('nagSettingsRow')?.classList.toggle('hiddenByProfile',!nagSupported);q('nagModeHSettingsRow')?.classList.toggle('hiddenByProfile',!nagSupported);
-    q('blinkQuickTile')?.classList.toggle('hiddenByProfile',!advSupported);q('homeBlinkMetric')?.classList.toggle('hiddenByProfile',!advSupported);q('blinkSettingsRow')?.classList.toggle('hiddenByProfile',!advSupported);
+    q('homeNagMetric')?.classList.toggle('hiddenByProfile',!nagSupported);q('nagSettingsRow')?.classList.toggle('hiddenByProfile',!nagSupported);q('nagModeHSettingsRow')?.classList.toggle('hiddenByProfile',!nagSupported);
+    q('homeBlinkMetric')?.classList.toggle('hiddenByProfile',!advSupported);q('blinkSettingsRow')?.classList.toggle('hiddenByProfile',!advSupported);
     q('driverWindowLabRow')?.classList.toggle('hiddenByProfile',Number(s.profile)!==1);
-    const homeQuick=q('homeQuickStrip'),homeQuickCols=(nagSupported?1:0)+(advSupported?1:0)+1;if(homeQuick){homeQuick.classList.toggle('tuCols3',homeQuickCols===3);homeQuick.classList.toggle('tuCols2',homeQuickCols===2)}q('homeMetrics')?.classList.toggle('threeCols',!nagSupported||!advSupported);
-    if(q('nagToggle'))q('nagToggle').disabled=!nagSupported;if(q('nagToggle2'))q('nagToggle2').disabled=!nagSupported;if(q('nagPauseZeroToggle'))q('nagPauseZeroToggle').disabled=!nagSupported;if(q('nagPauseLaneChangeToggle'))q('nagPauseLaneChangeToggle').disabled=!s.nagTorqueSupported||Number(nagCfg?.method)===1;
-    if(q('blinkToggle'))q('blinkToggle').disabled=!advSupported;if(q('blinkToggle2'))q('blinkToggle2').disabled=!advSupported;
+    if(q('nagToggle2'))q('nagToggle2').disabled=!nagSupported;if(q('nagPauseZeroToggle'))q('nagPauseZeroToggle').disabled=!nagSupported;if(q('nagPauseLaneChangeToggle'))q('nagPauseLaneChangeToggle').disabled=!s.nagTorqueSupported||Number(nagCfg?.method)===1;
+    if(q('blinkToggle2'))q('blinkToggle2').disabled=!advSupported;
   }
   async function saveProfile(){
     if(q('saveProfileBtn').disabled)return;
@@ -3121,7 +3321,7 @@ q('s3xyFeatureToggle').checked=s3xyEnabled;q('s3xyFeatureDesc').textContent="Use
 
   async function boot(){
     if(location.protocol==='file:'&&!window.__p4Simulation){
-      $('aboutFirmwareVersion').textContent='v3.39.0';
+      $('aboutFirmwareVersion').textContent='v3.39.1';
       profileStatusReady=true;
       applyProfile({profile:3,topology:2,turn:1,setupMode:false,nvsError:false,
         topologyName:TOPOLOGIES[2].name,canA:'BODY',canB:'CHASSIS',canBusCount:3,
@@ -3271,23 +3471,37 @@ q('s3xyFeatureToggle').checked=s3xyEnabled;q('s3xyFeatureDesc').textContent="Use
     const next={...state,...values};
     next.topology=next.model===1?1:2;
     next.turn=next.topology===3?0:next.model===4?(next.turn===2?2:1):1;
-    url.searchParams.set('previewAp',next.ap);
+    if(playing)url.searchParams.delete('previewAp');else url.searchParams.set('previewAp',next.ap);
     url.searchParams.set('previewModel',String(next.model));
     url.searchParams.delete('previewTopology');
     url.searchParams.set('previewTurn',String(next.turn));
     location.assign(url.href);
   }
   const apButtons=[...document.querySelectorAll('#t2PreviewControls [data-preview-ap]')];
-  apButtons.forEach(button=>{
-    button.setAttribute('aria-pressed',String(button.dataset.previewAp===state.ap));
-    button.onclick=()=>{
-      window.__t2PreviewSetAp(button.dataset.previewAp);
-      apButtons.forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.previewAp===state.ap)));
-      try{const url=new URL(location.href);url.searchParams.set('previewAp',state.ap);history.replaceState(null,'',url.href)}catch(e){}
-      if(typeof showPage==='function')showPage('home');
-      else if(typeof forcePoll==='function')forcePoll();
-    };
-  });
+  const play=q('demoPlay'),progress=q('demoProgress'),modes=['NOA','FSD','OFF','AUTOSTEER'];
+  let playing=!new URLSearchParams(location.search).has('previewAp'),elapsed=0,last=performance.now();
+  function showScene(){
+    apButtons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.previewAp===state.ap)));
+    play.textContent=playing?'Ⅱ Pause':'▶ Auto play';
+    play.setAttribute('aria-pressed',String(playing));
+    progress.hidden=!playing;
+  }
+  function selectScene(mode){
+    window.__t2PreviewSetAp(mode);
+    elapsed=0;
+    showScene();
+    if(typeof forcePoll==='function')forcePoll();
+  }
+  apButtons.forEach(btn=>btn.onclick=()=>{playing=false;selectScene(btn.dataset.previewAp)});
+  play.onclick=()=>{playing=!playing;elapsed=0;showScene()};
+  showScene();
+  setInterval(()=>{
+    const now=performance.now(),dt=Math.min(250,now-last);last=now;
+    if(!playing||document.hidden||currentPage!=='home'||activePanelId()||q('quickCard').open||q('t2PreviewControls').querySelector('details').open)return;
+    elapsed+=dt;
+    if(elapsed>=6000)selectScene(modes[(modes.indexOf(state.ap)+1)%modes.length]);
+    progress.style.transform='scaleX('+(elapsed/6000)+')';
+  },100);
   document.querySelectorAll('#t2PreviewControls [data-preview-model]').forEach(button=>{
     const model=Number(button.dataset.previewModel);
     button.setAttribute('aria-pressed',String(model===state.model));

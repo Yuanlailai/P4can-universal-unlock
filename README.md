@@ -1,4 +1,4 @@
-# P4-CAN Universal Unlock v3.39.0
+# P4-CAN Universal Unlock v3.39.1
 
 R79 Mode 1 transport uses the v3.29.3 ordinary TWAI FIFO behavior: selected 0/2 ms enqueue wait, Summon READY/ACTIVE timeout queue purge and immediate retry, followed by bounded 5/15/30 ms recovery. New RX MUX1 traffic does not interrupt this wait or revoke an already queued R79 frame. Explicit injection/maintenance blocks and current vehicle profiles remain effective. The MUX2 quiet slot keeps its configurable delay (150 ms default) and 340 ms limit. No native priority-slot or queued-frame generation/permission-expiry filtering is applied to this R79 path. Host differential regression: `python3 tests/test_r79_queue_preservation_host.py` (Linux g++/cc).
 
@@ -6,8 +6,14 @@ The ultimate solution for accessing all features using an ESP32-P4/C6 board + 3 
 
 DOESN'T WORK CORRECTLY BEFORE 2026.20 Update
 
-[Dashboard Simulation](https://06066060606060.github.io/T-Unleash_APP/dashboard_demo.html)  
-[仪表板模拟](https://06066060606060.github.io/T-Unleash_APP/dashboard_demo.zh-CN.html)
+## v3.39.1 · 主页九宫格与离线演示
+
+本次固件仅适用于微雪 ESP32-P4-NANO REV3.X，Flash 容量为 16 MB。使用 Arduino-ESP32 3.3.12 和 `Compile-P4-REV3.ps1` 构建，分区方案为 `app3M_fat9M_16MB`。下方 32 MB 配置示例不适用于本次发布的镜像。
+
+- [下载 v3.39.1 固件与校验文件](https://github.com/Yuanlailai/P4can-universal-unlock/releases/tag/v3.39.1)。已有兼容分区的设备使用 OTA，首次烧录或恢复使用 FULLFLASH。请先备份配置。
+- 下载 [简体中文](zh-CN/dashboard_demo.zh-CN.html)、[繁體中文](zh-TW/dashboard_demo.zh-TW.html) 或 [English](dashboard_demo.html) 演示文件，用浏览器打开即可离线体验。点击模式可停止轮播，演示数据不会发送到车辆。
+- 动态刹车灯开启后，点按卡片切换轻踩和重踩。电池预热开启时确认目标温度。维护模式需确认后才发送一次请求。
+- 中文界面以 AP、EAP、FSD 显示驾驶状态。EAP 在此指导航辅助驾驶状态，不代表车辆的购买或授权情况。
 
 **Update 3.39.0** 
 - Added FSD state and EU FSD improvement 
