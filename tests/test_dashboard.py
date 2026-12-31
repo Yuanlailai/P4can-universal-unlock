@@ -1,5 +1,5 @@
 from pathlib import Path
-import re, subprocess, tempfile, gzip, hashlib, json
+import re, subprocess, tempfile, gzip, hashlib
 from html.parser import HTMLParser
 root=Path(__file__).resolve().parents[1]
 html=(root/'dashboard_source.html').read_text(encoding='utf8')
@@ -25,6 +25,12 @@ assert gzip.decompress(bytes(int(x,16) for x in re.findall(r'0x([0-9a-fA-F]{2})'
 for p in list(root.glob('*.h'))+list(root.glob('*.ino'))+list(root.glob('*.md')):
  text=p.read_text(encoding='utf-8-sig')
  assert not re.search(r'\bMCP2515\b|\bSPI\b',text,re.I),p.name
+ # Attribution and the external APK link legitimately name the upstream project.
+ if p.name=='dcas_settings.h':
+  credit='// Adapted from t2can-universal-unlock PR #33. No periodic replay.'
+  text='\n'.join(line for line in text.splitlines() if line.strip()!=credit)
+ elif p.name=='README.md':
+  text=text.replace('https://github.com/06066060606060/t2can-universal-unlock/releases/tag/android_1.2.1', '', 1)
  assert not re.search(r't-?2-?can',text,re.I),p.name
  assert not re.search(r'\btwai_(?:transmit|receive|driver_install|driver_uninstall|start|stop)\(',text),p.name
 print(f'PASS: {len(scripts)} JavaScript scripts parsed, physical DOM IDs, fixed profile selection, gzip/source identity, native API and removed transport scan')
@@ -34,11 +40,20 @@ for retired in ('panelLabR79','panelLabSummonHeartbeat','panelLabAutoLaneChange'
  assert retired not in d.ids, retired
 assert 'data-panel="panelR79"' in html
 # Settings retain their original navigation and inline root controls.
-settings=re.search(r'<main\b[^>]*data-page="settings"[^>]*>(.*?)</main>',html,re.S).group(1)
+def settings_markup(source):
+ return re.search(r'<main\b[^>]*data-page="settings"[^>]*>(.*?)</main>',source,re.S).group(1)
+settings=settings_markup(html)
 assert not re.search(r'class="[^"]*\b(?:settingsCategory|categoryReveal|settingsItem)\b',settings), 'Settings rows must retain the original visible layout'
-expected_features=['panelNag','panelBlink','panelSummon','panelR79','panelCountry','panelTlssc','panelAutoLaneChange','panelUlc','panelPedalMap','panelApDriveProfile','panelSmartShift','panelLighting','panelBatteryPreheat']
-expected_system=['panelAbout','panelWireless','panelCanGpio','panelDiag','panelResearchCapture','panelOta','panelServiceMode']
-assert re.findall(r'data-panel="([^"]+)"',settings)==[x for x in expected_features if x not in ('panelR79','panelSmartShift','panelCountry','panelUlc')]+['panelR79','panelDcas','panelSmartShift','panelCountry','panelUlc']+expected_system, '3.29.1 Features/System detail row order; ISA, monitoring, menu and choices remain inline'
+reference=(root/'tests/fixtures/settings_v3390_reference.html').read_text(encoding='utf8')
+assert hashlib.sha256(reference.encode()).hexdigest()=='5ec8efc261a97f983e0434ebde2b05ce5d716fbd1647484883c60d7e554e1577','Unexpected change to the v3.39.0 fixture'
+expected_settings=settings_markup(reference)
+expected_panels=re.findall(r'data-panel="([^"]+)"',expected_settings)
+assert len(set(expected_panels))==len(expected_panels)==25
+for path in (root/'dashboard_source.html', root/'zh-CN/dashboard_source.zh-CN.html', root/'zh-TW/dashboard_source.zh-TW.html'):
+ markup=path.read_text(encoding='utf8')
+ assert re.findall(r'data-panel="([^"]+)"',settings_markup(markup))==expected_panels, f'{path.name}: Settings navigation order'
+ for panel in expected_panels:
+  assert markup.count(f'id="{panel}"')==1, f'{path.name}: missing or duplicate {panel}'
 assert re.findall(r'class="sectiontitle">([^<]+)</div>',settings)==['Features','Experimental','System'], 'Original static section headings'
 assert '<details' not in settings and '<button type="button" class="categorySummary' not in settings
 for action in ('rebootRow','resetSettingsBtn','resetNvsKeepBleBtn','factoryResetBtn'):
@@ -93,10 +108,7 @@ setup=html.split('id="topologyStep"',1)[1].split('id="highlandTurnStep"',1)[0]
 assert not re.search(r'TX\d|RX\d',setup),'Setup must not present fixed defaults as current wiring'
 assert 'saved CAN GPIO mapping or firmware defaults' in setup and 'Check active pins' in setup
 assert 'r79TimingWarnings' in d.ids
-# Canonical 3.29.1 Settings DOM. Retired profile chips and the Banned Car /
-# TLSSC Restore danger zone stay removed. The sole new row, Actions Menu,
-# must reuse the original LAB Menu inline toggle structure. This signature is
-# self-contained so source-ZIP test runs do not require another package.
+# Compare parsed markup, ignoring formatting whitespace and attribute order.
 class SettingsDOM(HTMLParser):
  def __init__(self): super().__init__(); self.root={'tag':'root','attrs':{},'children':[]}; self.stack=[self.root]
  def handle_starttag(self,tag,attrs):
@@ -113,76 +125,44 @@ def descendants(node):
  yield node
  for child in node['children']:
   if isinstance(child,dict):yield from descendants(child)
-def original_settings_signature(markup):
- parser=SettingsDOM(); parser.feed(markup)
- def canonical(node):
-  attrs=node['attrs']; classes=attrs.get('class','').split()
-  if 'profileChips' in classes or attrs.get('id') in ('bannedDangerHead','bannedDangerZone'):return None
-  if 'listrow' in classes and any(n['attrs'].get('id') in ('actionsMenuToggle','labMenuToggle') for n in descendants(node)):return None
-  if attrs.get('id')=='serviceModeSettingsCard':return None
-  if attrs.get('id')=='canGpioSettingsRow' or attrs.get('data-panel') in ('panelLighting','panelDcas','panelServiceMode','panelAutoLaneChange','panelSmartShift','panelBatteryPreheat','panelResearchCapture'):return None
-  children=[]
-  for child in node['children']:
-   value=canonical(child) if isinstance(child,dict) else child
-   if value is not None:children.append(value)
-  return [node['tag'],sorted(attrs.items()),children]
- data=json.dumps(canonical(parser.root),ensure_ascii=False,separators=(',',':')).encode()
- return hashlib.sha256(data).hexdigest(),parser
-expected_signature='f00fc0b62fd076f00cad25a327fe25150ed3e1982d44115abb9d8d27f6102ceb'
-reference=root/'tests'/'fixtures'/'settings_v3291_reference.html'
-if reference.exists():
- reference_bytes=reference.read_bytes()
- assert hashlib.sha256(reference_bytes).hexdigest()=='1458fd4892b313e953032f6e6a3d611fb9af361798ef3eb4d65a678a966f584a','3.29.1 reference provenance'
- reference_settings=re.search(r'<main\b[^>]*data-page="settings"[^>]*>(.*?)</main>',reference_bytes.decode(),re.S).group(0)
- reference_settings=''.join(line for line in reference_settings.splitlines(True) if 'data-panel="panelVisionControl"' not in line)
- expected_signature=original_settings_signature(reference_settings)[0]
-assert 'Configure R79 timing and bit policy.' in settings
-normalized_settings=settings.replace('data-panel="panelSummon" hidden style="display:none"','data-panel="panelSummon"').replace('<div class="listrow clickable" data-panel="panelAbout"><div><div class="listkey">About</div><div class="listdesc">Firmware and project links</div></div><span class="value" id="sysFw" hidden></span><span class="chev">›</span></div>','<div class="listrow"><div><div class="listkey">Firmware</div><div class="listdesc">Current application</div></div><span class="value" id="sysFw">—</span></div>').replace('Configure R79 timing and bit policy.','Choose the R79 override mode and timing.')
-normalized_settings=re.sub(r'<div class="listrow clickable" data-panel="panelAbout">.*?</span></div></div>','<div class="listrow"><div><div class="listkey">Firmware</div><div class="listdesc">Current application</div></div><span class="value" id="sysFw">—</span></div>',normalized_settings,flags=re.S)
-# Normalize the approved new grouping only for comparison with the historical baseline.
-exp=re.search(r'<div class="sectionhead"><div class="sectiontitle">Experimental</div></div>\s*<section class="card" id="experimentalSettingsCard">(.*?)</section>',normalized_settings,re.S)
-assert exp is not None
-exp_rows={panel:next(l for l in exp.group(1).splitlines(True) if 'data-panel="'+panel+'"' in l) for panel in ['panelR79','panelDcas','panelSmartShift','panelCountry','panelUlc']}
-normalized_settings=normalized_settings[:exp.start()]+normalized_settings[exp.end():]
-for panel,before in [('panelR79','panelTlssc'),('panelCountry','panelTlssc'),('panelDcas','panelTlssc'),('panelUlc','panelPedalMap'),('panelApDriveProfile'),('panelSmartShift','panelBatteryPreheat')]:
- anchor=next(l for l in normalized_settings.splitlines(True) if 'data-panel="'+before+'"' in l)
- normalized_settings=normalized_settings.replace(anchor,exp_rows[panel]+anchor,1)
-normalized_settings=normalized_settings.replace('Auto lane change for standard AP','Experimental auto lane change for standard AP')
-normalized_settings=normalized_settings.replace('id="setAlcDesc">Off-Highway lane change','id="setAlcDesc">Auto Blinker is inactive while Confirm-Free Lane Change is on.')
-normalized_settings=normalized_settings.replace('Trigger turn signal automatically in NOA','Signal automatically for NOA lane changes.')
-actual_signature,settings_dom=original_settings_signature('<main class="page" data-page="settings">'+normalized_settings+'</main>')
-assert actual_signature==expected_signature,'Settings must restore original 3.29.1 DOM, labels, descriptions, inline controls and reset styles (except retired sections, Actions Menu and the approved CAN GPIO row)'
+def parse(markup):
+ parser=SettingsDOM()
+ parser.feed(markup)
+ return parser.root
+settings_dom=parse(settings)
+assert settings_dom==parse(expected_settings),'Settings rows, descriptions, inline controls or reset styles changed from v3.39.0'
 for retired in ('panelIsaSuppression','panelDriverMonitoring','panelAppearance','panelRefresh','panelMenu','panelActionsMenu'):
  assert retired not in d.ids,retired+' must be an inline Settings control, not a new detail page'
-nodes=list(descendants(settings_dom.root))
+nodes=list(descendants(settings_dom))
 assert 'actionsMenuToggle' not in d.ids and 'actionsNavBtn' not in d.ids
 assert settings.index('id="serviceModeSettingsCard"')>settings.index('id="factoryResetBtn"')
 assert 'id="panelBatteryPreheat"' in html
 for control in ('isaSuppressionToggle','driverMonitoringToggle','s3xyFeatureToggle','dashboardThemeMode','dashboardPollRate','sysFw'):
  assert any(n['attrs'].get('id')==control for n in nodes),control+' must be in Settings root'
-print('PASS: proven 3.29.1 Settings DOM restoration with explicit removed-section/Actions exceptions; retained details, single CAN card and English UI')
+print('PASS: v3.39.0 Settings structure, inline controls and all 25 menu targets in three languages')
 
-# Existing Settings details keep their original Settings header + hero hierarchy.
-# Their feature bodies retain current AP control, capture and P4 diagnostics.
-original_detail_headers={'panelNag': '9b537f93ad8a3c210b901734a1e8138921a8ac092f1f50564c364fc01cf5aa7f', 'panelNagModeH': '9b1ef21f1e2d9eb7964fde6d2c9940b61a3920c36341e69afc5c56c833e28f36', 'panelBlink': '0cb00c193c259140aed279bdf079900a72d034c4dc3976588b68bc09691a403d', 'panelSummon': 'd74e0cca26dc1a132e85f2c57e99f7c5fb6d8ffe8c043b015a23bc6053118f82', 'panelR79': 'ffb0915b114be7291d4c16c07b667ec7f0c7e4da7b84360f62c594f5faff2b2b', 'panelCountry': '8ffb50d36eabe2a8efc41c5e66da1bf06daf0fd3925a13fdc10558b064b2d3d0', 'panelTlssc': '87e22d30494de7ccef8ff8dfe11519aee4c3d14e226068cf9a2f7a2390d3af55', 'panelUlc': '398041803b4125b15a7965468fa58a508ed37d2f16e9acfe7bfef02ab22341ab', 'panelPedalMap': '202a41117641751bb6c8dcc8ddfc861a8ff77b51c73c88c20e23955862e77965', 'panelApDriveProfile': '8c05e455de9c70525b8e5ecc7ae2fd50aa0b85a1f0addbe5c3197f4c0e22cbc7', 'panelWireless': '543a1b39db74ef57a22dbf57e6f3a9be13045509cac33bb5af2c336bc801e7ee', 'panelDiag': '41e6032c1a01a5d8ccc1594829cfcf7e641d38d5766875358c8433783989c53e', 'panelOta': '799b2d2219a7f77d0ebe095d8425a8a3d288d85779a003dc6aee3f2c87fc4a3c'}
-full_dom=SettingsDOM();full_dom.feed(html)
-def node_structure(node):
- return [node['tag'],sorted(node['attrs'].items()),[node_structure(c) if isinstance(c,dict) else c for c in node['children']]]
-for panel_id,expected in original_detail_headers.items():
- panel=next(n for n in descendants(full_dom.root) if n['attrs'].get('id')==panel_id)
- panelin=next(n for n in panel['children'] if isinstance(n,dict) and 'panelin' in n['attrs'].get('class','').split())
- heading=[node_structure(n) for n in panelin['children'] if isinstance(n,dict) and set(n['attrs'].get('class','').split())&{'paneltop','panelHero','panelSub'}][:3]
- # The approved R79-only text change removes its retired transport choice.
- # Normalize exactly that subtitle before comparing the original structure hash.
- if panel_id=='panelR79':
-  assert heading[2][2]==['Configure R79 timing, behavior and bit policy.']
-  heading[2][2]=['Mode 1 / 2 · manual D/R suppression.']
- digest=hashlib.sha256(json.dumps(heading,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
- assert digest==expected,panel_id+' must restore its original paneltop/panelHero/panelSub structure and labels'
-print('PASS: 15 original Settings detail header/hero structures retained with current feature bodies')
+# Check the actual header elements, including panels with no subtitle.
+def detail_headers(root):
+ headers={}
+ for node in descendants(root):
+  if node['attrs'].get('id') not in detail_ids:continue
+  assert 'panel' in node['attrs'].get('class','').split(), node['attrs']['id']
+  content=next(child for child in node['children'] if isinstance(child,dict) and 'panelin' in child['attrs'].get('class','').split())
+  # The later R79 AP CONTROL subtitle belongs to the panel body.
+  headers[node['attrs']['id']]=[child for child in content['children'] if isinstance(child,dict) and
+      set(child['attrs'].get('class','').split()) & {'paneltop','panelHero','panelSub'}][:3]
+ return headers
+detail_ids=set(expected_panels)|{'panelNagModeH'}
+full_dom=parse(html)
+expected_headers=detail_headers(parse(reference))
+actual_headers=detail_headers(full_dom)
+assert set(expected_headers)==set(actual_headers)==detail_ids
+for panel,heading in expected_headers.items():
+ assert len(heading)>=2 and actual_headers[panel]==heading, f'{panel}: detail heading changed from v3.39.0'
+print(f'PASS: {len(expected_headers)} Settings detail headers and subtitles')
 
 # Fields and side effects belong to their inline region, not a hidden old panel.
-all_nodes=list(descendants(full_dom.root))
+all_nodes=list(descendants(full_dom))
 for n in range(1,4):
  region=next(node for node in all_nodes if node['attrs'].get('id')==f'diagBodyCan{n}')
  ids={node['attrs'].get('id') for node in descendants(region)}

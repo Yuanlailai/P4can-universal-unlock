@@ -5,22 +5,18 @@ const root=path.resolve(__dirname,'..');
 const source=fs.readFileSync(path.join(root,'dashboard_source.html'),'utf8');
 const header=fs.readFileSync(path.join(root,'index_html.h'),'utf8');
 assert.equal(zlib.gunzipSync(Buffer.from([...header.matchAll(/0x([0-9A-F]{2})/g)].map(m=>parseInt(m[1],16)))).toString(),source);
-const referencePath=process.env.P4_SETTINGS_REFERENCE||path.join(root,'tests/fixtures/settings_v3291_reference.html');
-const referenceSource=fs.readFileSync(referencePath,'utf8');
+const referencePath=process.env.P4_SETTINGS_REFERENCE||path.join(root,'tests/fixtures/settings_v3390_reference.html');
+const referenceSource=fs.readFileSync(referencePath,'utf8').replace(/\r\n/g,'\n');
 const referenceSha256=crypto.createHash('sha256').update(referenceSource).digest('hex');
-assert.equal(referenceSha256,'1458fd4892b313e953032f6e6a3d611fb9af361798ef3eb4d65a678a966f584a','Reference must be the original 3.29.1 source bytes');
-const originalHeader=path.join(root,'../P4-CAN-Universal-v3.29.2/index_html.h');
-let referenceEmbeddedEqual=null;
-if(fs.existsSync(originalHeader)){
- const originalEmbedded=zlib.gunzipSync(Buffer.from([...fs.readFileSync(originalHeader,'utf8').matchAll(/0x([0-9A-F]{2})/g)].map(m=>parseInt(m[1],16)))).toString();
- assert.equal(originalEmbedded,referenceSource,'Original generated dashboard must match the source reference');referenceEmbeddedEqual=true;
-}
+assert.equal(referenceSha256,'5ec8efc261a97f983e0434ebde2b05ce5d716fbd1647484883c60d7e554e1577','Unexpected change to the v3.39.0 fixture');
 const output=process.env.P4_LAYOUT_OUTPUT;
 if(output)fs.mkdirSync(output,{recursive:true});
 const roles=source.slice(source.indexOf('function physicalCanRole'),source.indexOf('function diagValue'));
 const html=source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||chromium.executablePath(),headless:true});
+ const executablePath=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
+ const useEdge=!executablePath&&process.platform==='win32'&&!fs.existsSync(chromium.executablePath());
+ const browser=await chromium.launch({executablePath,channel:useEdge?'msedge':undefined,headless:true});
  const checks=[];
  try{
   const page=await browser.newPage({viewport:{width:390,height:1000},reducedMotion:'reduce'});
@@ -28,12 +24,7 @@ const html=source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
   await referencePage.route('**/*',route=>route.abort());
   await referencePage.setContent(referenceSource.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,''),{waitUntil:'domcontentloaded'});
   await referencePage.evaluate(()=>{
-   document.querySelector('[data-panel=panelR79] .listdesc').textContent='Configure R79 timing and bit policy.';
-   // Explicit restoration exceptions: historical chips and retired danger controls.
-   document.querySelectorAll('.profileChips,#bannedDangerHead,#bannedDangerZone').forEach(e=>e.remove());
    document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.dataset.page==='settings'));
-   document.querySelectorAll('#bottomNav .navbtn').forEach(n=>n.classList.remove('hiddenByProfile'));
-   document.getElementById('bottomNav').classList.remove('labHidden','devicesHidden');
   });
   const referenceMetrics=[];
   const settingsMetrics=()=>{
@@ -45,7 +36,7 @@ const html=source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
     const paintedText=[e,...e.querySelectorAll('.listkey,.listdesc,.chev,.value')].filter(n=>[...n.childNodes].some(c=>c.nodeType===Node.TEXT_NODE&&c.textContent.trim())).map(n=>{const c=getComputedStyle(n),b=n.getBoundingClientRect();return {tag:n.tagName,id:n.id,classes:n.className,text:n.textContent.trim(),color:c.color,opacity:c.opacity,display:c.display,visibility:c.visibility,width:b.width,height:b.height}});
     return {tag:e.tagName,classes:e.className,directText,paintedText,style:Object.fromEntries(styleKeys.map(k=>[k,style[k]])),rect:{x:r.x,width:r.width,height:r.height}};
    };
-   const rows=[...root.querySelectorAll('.listrow')].filter(e=>!e.querySelector('#actionsMenuToggle')&&e.id!=='canGpioSettingsRow');
+   const rows=[...root.querySelectorAll('.listrow')];
    const bodyStyle=getComputedStyle(document.body),rootStyle=getComputedStyle(document.documentElement);
    const context={theme:document.documentElement.dataset.theme,ap:document.body.dataset.ap,bodyClass:document.body.className,bodyColor:bodyStyle.color,bodyBackground:bodyStyle.backgroundColor,rootColor:rootStyle.color,variables:Object.fromEntries(['--ink','--muted','--muted2','--field','--field-ink','--accent','--accent-rgb','--card','--line'].map(k=>[k,{root:rootStyle.getPropertyValue(k).trim(),body:bodyStyle.getPropertyValue(k).trim()}]))};
    return {context,rows:rows.map(e=>({key:e.id||e.dataset.panel||e.querySelector('input')?.id||e.querySelector('.listkey')?.textContent,metric:metric(e),children:[...e.querySelectorAll('.listkey,.listdesc,.chev,.value,.toggle,.track,.settingChoiceButtons,.settingChoiceButtons button,.settingSourceSelect')].map(metric)})),headings:[...root.querySelectorAll('.pageTitle,.pageSub,.sectionhead,.profileCompact')].map(metric)};
@@ -54,10 +45,12 @@ const html=source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
   const compareMetrics=(actual,expected,label)=>{
    assert.equal(actual.tag,expected.tag,label+' tag');assert.equal(actual.classes,expected.classes,label+' class structure');
    const styleDiff=Object.keys(expected.style).filter(key=>actual.style[key]!==expected.style[key]).map(key=>({property:key,current:actual.style[key],reference:expected.style[key]}));
-   assert.deepEqual(actual.style,expected.style,label+' computed styles must match 3.29.1: '+JSON.stringify({differences:styleDiff,current:actual,reference:expected,context:comparisonContext}));
+   assert.deepEqual(actual.style,expected.style,label+' computed styles must match 3.39.0: '+JSON.stringify({differences:styleDiff,current:actual,reference:expected,context:comparisonContext}));
    for(const key of ['x','width','height'])assert(Math.abs(actual.rect[key]-expected.rect[key])<.8,label+' '+key+': '+actual.rect[key]+' vs '+expected.rect[key]);
   };
-  const detailHeaders=['panelNag','panelNagModeH','panelBlink','panelSummon','panelR79','panelCountry','panelTlssc','panelUlc','panelPedalMap','panelApDriveProfile','panelWireless','panelDiag','panelOta'];
+  const settingsPanels=await referencePage.locator('main[data-page="settings"] .listrow[data-panel]').evaluateAll(rows=>rows.map(row=>row.dataset.panel));
+  assert.equal(new Set(settingsPanels).size,25);
+  const detailHeaders=[...settingsPanels,'panelNagModeH'];
   const headerMetrics=id=>[...document.querySelectorAll('#'+id+' .panelin>.paneltop,#'+id+' .panelin>.panelHero,#'+id+' .panelin>.panelSub')].slice(0,3).map(e=>{
    const r=e.getBoundingClientRect(),style=getComputedStyle(e);
    return {tag:e.tagName,classes:e.className,text:e.textContent.trim(),style:Object.fromEntries(['display','fontFamily','fontSize','fontWeight','lineHeight','color','paddingTop','paddingRight','paddingBottom','paddingLeft','marginTop','marginBottom'].map(k=>[k,style[k]])),rect:{x:r.x,width:r.width,height:r.height}};
@@ -103,7 +96,6 @@ const html=source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    });
   };
-  const settingsPanels=['panelNag','panelBlink','panelSummon','panelR79','panelCountry','panelTlssc','panelUlc','panelPedalMap','panelApDriveProfile','panelWireless','panelCanGpio','panelDiag','panelOta'];
   const diagnosticSections=['system','memory','wireless','ble','can1','can2','can3','recovery'];
   const activateDiag=async section=>{
    await activate('panelDiag');
@@ -135,8 +127,10 @@ const html=source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
    const menu=page.locator(selector),rows=menu.locator('.listrow[data-panel]');
    assert.deepEqual(await rows.evaluateAll(es=>es.map(e=>e.dataset.panel)),expected);
    assert.equal(await menu.locator('.category,.categorySummary,.categoryReveal,details').count(),0,'Original navigation has no expanding categories');
+   assert.deepEqual(await rows.evaluateAll(es=>es.filter(e=>e.hidden).map(e=>e.dataset.panel)),['panelSummon'],'Only the legacy Summon status row is hidden');
    const invalid=await rows.evaluateAll(es=>es.flatMap(e=>{
     const r=e.getBoundingClientRect(),arrow=e.querySelector('.chev').getBoundingClientRect();
+    if(e.dataset.panel==='panelSummon'&&e.hidden&&!r.height&&!r.width)return [];
     if(!r.height||!r.width||e.closest('[inert]')||getComputedStyle(e).visibility!=='visible')return [{panel:e.dataset.panel,reason:'hidden row'}];
     if(r.left<-.5||r.right>innerWidth+.5)return [{panel:e.dataset.panel,reason:'row outside viewport'}];
     return [...e.querySelectorAll('.listkey,.listdesc')].flatMap(label=>{
@@ -150,8 +144,9 @@ const html=source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
    await page.setViewportSize({width,height:1000});await referencePage.setViewportSize({width,height:1000});
    await referencePage.evaluate(t=>{document.documentElement.dataset.theme=t;document.body.dataset.ap='STANDBY';document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));window.scrollTo(0,0)},theme);
    await page.evaluate(t=>{document.documentElement.dataset.theme=t;document.body.dataset.ap='STANDBY'},theme);
+   assert.deepEqual(await page.locator('#bottomNav .navbtn:visible').evaluateAll(nodes=>nodes.map(n=>n.dataset.page)),['home','devices','settings']);
    const navClipped=await page.locator('#bottomNav').evaluate(nav=>{const r=nav.getBoundingClientRect();return [...nav.querySelectorAll('.navbtn')].filter(n=>{const b=n.getBoundingClientRect();const range=document.createRange();range.selectNodeContents(n);const t=range.getBoundingClientRect();return b.left<r.left-.5||b.right>r.right+.5||t.left<r.left-.5||t.right>r.right+.5}).map(n=>n.textContent)});
-   assert.deepEqual(navClipped,[],`${width}/${theme} five-tab navigation clips`);
+   assert.deepEqual(navClipped,[],`${width}/${theme} three-tab navigation clips`);
    await activate('');await page.evaluate(()=>document.getElementById('homeCanDetails').open=false);
    for(const profile of [1,2]){
     await page.evaluate(id=>renderPhysicalCanLabels(id),profile);
@@ -179,7 +174,7 @@ const html=source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
    assert(await page.evaluate(()=>getComputedStyle(document.querySelector('#homeCanDetails>.softNote')).fontSize===getComputedStyle(document.getElementById('r79ApSaveState')).fontSize),'Home explanation must share the detail paragraph text size');
    if(output)await page.locator('#homeCanCard').screenshot({path:path.join(output,`home-${width}-${theme}.png`)});
    await activate('','settings');await assertMenuLayout('main[data-page="settings"]',settingsPanels,width,theme);
-   assert.deepEqual(await page.locator('main[data-page="settings"] .sectiontitle').allTextContents(),['Features','System']);
+   assert.deepEqual(await page.locator('main[data-page="settings"] .sectiontitle').allTextContents(),['Features','Experimental','System']);
    // The historical Settings root stays displayed while theme changes. Its
    // inherited card/page color transitions must settle just like the current
    // page's finite animations; hidden current pages otherwise jump to final
@@ -200,7 +195,7 @@ const html=source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
    assert.equal(actual.headings.length,expected.headings.length);actual.headings.forEach((m,i)=>compareMetrics(m,expected.headings[i],`${width}/${theme} root heading ${i}`));
    const warningColors=await page.evaluate(()=>({normal:getComputedStyle(document.querySelector('main[data-page="settings"] [data-panel="panelOta"] .listkey')).color,actions:['rebootRow','resetSettingsBtn','resetNvsKeepBleBtn','factoryResetBtn'].map(id=>({id,color:getComputedStyle(document.querySelector('#'+id+' .listkey')).color}))}));
    for(const action of warningColors.actions)assert.equal(action.color===warningColors.normal,action.id!=='factoryResetBtn',`${width}/${theme} only Factory Reset uses original danger color`);
-   referenceMetrics.push({width,theme,actual,reference:expected,warningColors,exceptions:['profileChips','Banned Car / TLSSC Restore','new inline Actions Menu']});
+   referenceMetrics.push({width,theme,actual,reference:expected,warningColors});
    if(output){
     // Apply the same closed-sheet capture rule to the historical comparison.
     const saved=await referencePage.locator('.sheet:not(.show),.sheetback:not(.show)').evaluateAll(es=>es.map(e=>{const s={id:e.id,style:e.getAttribute('style')};e.style.setProperty('transition','none','important');e.style.setProperty('visibility','hidden','important');return s}));
@@ -215,12 +210,7 @@ const html=source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
     const a=await page.evaluate(headerMetrics,id),b=await referencePage.evaluate(headerMetrics,id);
     assert.equal(a.length,b.length,id+' original heading hierarchy');
     a.forEach((m,i)=>{
-     let expectedText=b[i].text;
-     if(id==='panelR79'&&i===2){
-      assert.equal(expectedText,'Mode 1 / 2 · manual D/R suppression.');
-      expectedText='Mode 1 · manual D/R suppression.';
-     }
-     assert.equal(m.text,expectedText,id+' heading text');
+     assert.equal(m.text,b[i].text,id+' heading text');
      compareMetrics(m,b[i],`${width}/${theme} ${id} header ${i}`);
     });
     if(output&&['panelNag','panelR79','panelWireless','panelDiag','panelOta'].includes(id)){
@@ -277,13 +267,15 @@ const html=source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
      if(output)await page.screenshot({path:path.join(output,`paragraph-readable-${width}-${theme}.png`)});
     }
    }
-   await page.evaluate(()=>{document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.dataset.page==='actions'));document.getElementById('preheatRaw').open=true});
+   await activate('panelBatteryPreheat');
+   await page.evaluate(()=>document.getElementById('preheatRaw').open=true);
+   assert(await page.locator('#preheatRaw .listrow .rowRight .value').first().isVisible(),'Preheat telemetry must be visible');
    const overlap=await page.locator('#preheatRaw .listrow').evaluateAll(rows=>rows.filter(row=>{const key=row.querySelector('.listkey'),value=row.querySelector('.rowRight .value');if(!key||!value)return false;const range=document.createRange();range.selectNodeContents(key);const v=value.getBoundingClientRect(),r=row.getBoundingClientRect();return [...range.getClientRects()].some(k=>k.right>r.right+.5||(k.right>v.left+.5&&k.left<v.right&&k.top<v.bottom&&k.bottom>v.top))}).map(r=>r.querySelector('.listkey').textContent));
    assert.deepEqual(overlap,[],`${width}/${theme} raw signal names overlap their values`);
    if(output)await page.locator('#preheatRaw').screenshot({path:path.join(output,`preheat-raw-${width}-${theme}.png`)});
-   checks.push({width,theme,maxCenterErrorPx,fiveTabNavFits:true,settingsListAlwaysVisible:true,diagnosticsInlineCategories:8,diagnosticsSingleActionsAlwaysAvailable:true,listTextReadable:true,originalResetColors:true,settingsMatchOriginalStyles:true,rawSignalNoOverlap:true,statusCentered:true,paragraphInsets:true,telemetryAligned:true,paragraphScrollableAboveNav:true});
+   checks.push({width,theme,maxCenterErrorPx,threeTabNavFits:true,settingsListAlwaysVisible:true,diagnosticsInlineCategories:8,diagnosticsSingleActionsAlwaysAvailable:true,listTextReadable:true,originalResetColors:true,settingsMatchOriginalStyles:true,rawSignalNoOverlap:true,statusCentered:true,paragraphInsets:true,telemetryAligned:true,paragraphScrollableAboveNav:true});
   }
-  if(output)fs.writeFileSync(path.join(output,'layout-report.json'),JSON.stringify({checks,sourceEmbeddedEqual:true,referenceSha256,referenceEmbeddedEqual,referenceMetrics,detailHeaderCount:detailHeaders.length,networkRequests:false},null,2));
-  console.log('PASS: 3.29.1 reference/current Settings DOM/computed styles and 15 detail heroes, inline control geometry and eight inline Diagnostics categories, actual CAN text centering, Home note insets and R79/Diagnostics telemetry alignment at 320/390/430px in both themes');
+  if(output)fs.writeFileSync(path.join(output,'layout-report.json'),JSON.stringify({checks,sourceEmbeddedEqual:true,referenceSha256,referenceMetrics,detailHeaderCount:detailHeaders.length,networkRequests:false},null,2));
+  console.log('PASS: 3.39.0 reference/current Settings DOM/computed styles and 26 detail headers, inline control geometry and eight inline Diagnostics categories, actual CAN text centering, Home note insets and R79/Diagnostics telemetry alignment at 320/390/430px in both themes');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
